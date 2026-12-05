@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Molegulp</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#3f7a35;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#hud{background:#1f3d1c;color:#fff;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+#row1{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600}
+#row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#list{display:flex;gap:6px;flex-wrap:wrap}
+#sc{font-size:17px;font-weight:700;white-space:nowrap}
+.it{background:#2f5d2a;border-radius:999px;padding:4px 10px;font-size:16px}
+.it.ok{background:#c9e8b4;color:#1f3d1c}
+#wrap{flex:1;position:relative;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hint{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(15,25,12,.88);color:#fff;font-size:15px;line-height:1.35;padding:9px 12px;border-radius:12px;text-align:center;pointer-events:none;display:none}
+#ov{position:absolute;inset:0;background:rgba(15,30,12,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+#card{background:#fffbea;color:#2b2414;border-radius:18px;padding:16px;max-width:350px;width:100%;text-align:center;max-height:100%;overflow-y:auto;box-sizing:border-box;touch-action:pan-y}
+#card h1{font-size:22px;margin:0 0 6px}
+#card p{font-size:15.5px;line-height:1.4;margin:6px 0;text-align:left}
+#card p.c{text-align:center}
+#card ul{list-style:none;padding:0;margin:6px 0;text-align:left}
+#card li{font-size:14.5px;line-height:1.35;margin:5px 0}
+#go{margin-top:10px;font-size:18px;font-weight:700;border:0;border-radius:12px;padding:13px 22px;background:#e07a1f;color:#fff;width:100%}
+.hbs{display:flex;gap:5px}
+.tb{font-size:18px;line-height:1;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:7px 9px}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+#hp{font-size:13px}
+#mm{font-size:15px;border:0;background:none;color:#7a5a20;padding:9px;width:100%;text-decoration:underline}
+#menu{margin-top:6px;font-size:15px;border:0;background:none;color:#7a5a20;padding:9px;width:100%;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:5px}
+.grid button{font-size:13px;font-weight:600;color:#2b2414;height:40px;padding:0;border-radius:10px;border:1px solid #d9c89a;background:#fff}
+.grid button.dn{background:#c9e8b4;border-color:#8fc46e}
+.rb{margin-top:8px;font-size:16px;font-weight:700;border:2px solid #e07a1f;border-radius:12px;padding:11px;background:#fff;color:#b85e10;width:100%}
+.col{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.col button{font-size:16px;font-weight:600;padding:11px;border-radius:10px;border:1px solid #d9c89a;background:#fff;color:#2b2414}
+.sm{font-size:14px;font-weight:600;color:#7a5a20;margin-top:12px;text-align:left}
+#home{position:absolute;inset:0;background:#241f33;color:#fff;overflow-y:auto;touch-action:pan-y;padding:14px;box-sizing:border-box;z-index:5}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hh h1{font-size:25px;margin:0}
+.hx{display:flex;gap:6px}
+.hb{font-size:15px;font-weight:600;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:9px 11px}
+.hs{font-size:15.5px;line-height:1.4;margin:12px 0 4px;color:#e6e0f5}
+.wg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.wc{border:0;border-radius:14px;padding:0 0 0;overflow:hidden;text-align:center;font-family:inherit;color:#fff}
+.wc .top{height:14px}
+.wc .em,.bn .em{font-size:44px;line-height:1.25;margin-top:4px}
+.its{font-size:17px;letter-spacing:1px}
+.nm{display:inline-block;background:rgba(0,0,0,.5);border-radius:999px;padding:3px 12px;font-size:15.5px;font-weight:700;margin-top:5px;color:#fff}
+.pg{font-size:13px;background:rgba(0,0,0,.4);padding:4px;margin-top:7px;color:#fff}
+.bn{border-radius:14px;text-align:center;padding:4px 0 12px;margin-top:12px}
+.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.lb{border:0;border-radius:12px;background:#fff;color:#2b2414;height:68px;padding:0;font-family:inherit}
+.lb.dn{background:#c9e8b4}
+.lb .ln{font-size:22px;font-weight:700}
+.lb .lt{font-size:14px}
+#home .rb{margin-top:10px}
+.vid{width:100%;border-radius:12px;display:block;margin-top:8px}
+.vcap{font-size:15.5px;line-height:1.4;min-height:4.2em;margin:8px 0 2px;text-align:left}
+.vbar{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:6px}
+.vb{font-size:18px;border:0;border-radius:10px;padding:8px 18px;background:#e07a1f;color:#fff}
+.vct{font-size:15px;font-weight:600;min-width:52px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="home"></div>
+  <div id="hud">
+    <div id="row1"><span class="hbs"><button id="bh" class="tb" aria-label="Inicio">🏠</button><button id="bq" class="tb" aria-label="Ayuda">❓</button><button id="mb" class="tb" aria-label="Pausa">⏸</button></span><span id="lv">Huerto 1</span><span id="tm">60 s</span></div>
+    <div id="row2"><div id="list"></div><span class="rt"><span id="hp"></span><span id="sc">⭐ 0</span></span></div>
+  </div>
+  <div id="wrap">
+    <canvas id="c"></canvas>
+    <div id="hint"></div>
+    <div id="ov"><div id="card">
+      <h1 id="oh">Topo ladrón</h1>
+      <div id="ob"></div>
+      <button id="go">Jugar</button>
+      <button id="menu">Mapa de niveles</button>
+      <button id="mm">Menú principal</button>
+    </div></div>
+  </div>
+</div>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var c=$('c'),x=c.getContext('2d'),wrap=$('wrap'),ov=$('ov'),oh=$('oh'),ob=$('ob'),go=$('go'),menu=$('menu'),hintE=$('hint');
+var lvE=$('lv'),hpE=$('hp'),tmE=$('tm'),listE=$('list'),scE=$('sc');
+var dkC=document.createElement('canvas'),dk=dkC.getContext('2d');
+var W=360,H=500,TOP=70,SR=58,RR=20,DPR=1;
+var TR={a:11,b:13,c:15,d:18,e:21,f:27,z:40,r:13},TK='abcdef';
+function mk(n,s,col,ring,guard,gn,items,rival,chaser,portal,slow,sq,home,sur,sur2,desc,sk){
+ return {n:n,s:s,bg:col[0],st:col[1],wall:col[2],post:col[3],base:col[4],ring:ring,guard:guard,gn:gn,items:items,rival:rival,chaser:chaser,portal:portal,slow:slow,sq:sq,home:home,sur:sur,sur2:sur2,desc:desc,sk:sk||{}};
+}
+var WD={
+ garden:mk('Huerto','🥕',['#4f9441','#478a3a','#8a5a2b','#a8713a','#6e4520'],'#1f3d1c','🧑‍🌾','el granjero',['🥕','🍅','🌽','🥬','🍆','🎃'],'🐇',['🐕','el perro'],['🌀','Túneles'],['💦','Aspersores','90,170,255',false],['🐔','las gallinas',false],['🛖','tu madriguera'],'fake',null,'El huerto del granjero: verduras frescas y un dueño con linterna.'),
+ kitchen:mk('Cocina','🍳',['#d9cdb8','#cdbfa6','#7d8590','#9aa3ad','#565d66'],'#3a2c14','🧑‍🍳','el cocinero',['🧀','🍤','🥐','🍗','🍕','🎂'],'🐁',['🐈','el gato'],['🚪','Montaplatos'],['🫧','Suelo enjabonado','150,210,255',false],['🔔','el timbre',true],['🧺','tu cesta'],'burn',null,'La cocina de un restaurante: comida por el suelo y fogones que arden.'),
+ ship:mk('Barco','⚓',['#b98a55','#ad7e4a','#3b6ea5','#5c8fc4','#27507c'],'#3a2408','🧔','el capitán',['🪙','🍌','🐟','🍖','🍾','💰'],'🐀',['🐙','el pulpo'],['🪜','Escotillas'],['🪢','Redes','110,80,40',true],['🦜','el loro',false],['🛶','tu bote'],'tilt',null,'La cubierta de un barco pirata que no para de balancearse.'),
+ beach:mk('Playa','🏖️',['#f0d9a0','#e8cd8c','#3aa0c8','#62b8d8','#2a7da0'],'#5a4310','🏄','el socorrista',['🍦','🍩','🥪','🥥','🍉','🍍'],'🐦',['🦀','el cangrejo'],['🕳️','Hoyos de arena'],['🌿','Algas','60,150,90',true],['👶','el bebé',true],['🐚','tu concha'],'waves',null,'La playa: meriendas en la arena y una marea que sube y baja.'),
+ castle:mk('Castillo','🏰',['#8d8d96','#82828b','#4a4a55','#666672','#33333c'],'#1e1e26','💂','el guardia real',['🍇','🧀','🥖','🍗','🍷','👑'],'🐁',['🐕','el mastín'],['🚪','Pasadizos secretos'],['🕸️','Telarañas','235,235,235',true],['🦆','las ocas',false],['🛡️','tu escondite'],'dark',null,'El banquete del rey, de noche: solo se ve cerca de las antorchas.'),
+ super:mk('Súper','🛒',['#cfd6dc','#bcc5cd','#3d5a80','#5578a3','#2a3f5c'],'#1f2c3a','👮','el guardia',['🍎','🥫','🧃','🍞','🍉','🧺'],'🐁',['🤖','el robot limpiador'],['🛗','Ascensores'],['🧼','Suelo fregado','150,210,255',false],['🚨','la alarma',true],['🛍️','tu bolsa'],'cams','carts','Un supermercado de noche, lleno de cámaras.'),
+ jungle:mk('Selva','🌴',['#3f8a4a','#367d41','#5a3d1e','#7a5830','#3d2912'],'#0f2a12','🦍','el gorila',['🍌','🥭','🍍','🥥','🍉','🍈'],'🐒',['🐆','el jaguar'],['🪵','Troncos huecos'],['🟤','Arenas movedizas','120,85,40',true],['🦜','los loros',false],['🛖','tu cabaña'],'coco',null,'La selva: fruta por todas partes y monos que tiran cocos.'),
+ museum:mk('Museo','💎',['#7a6a8c','#716182','#2e2438','#463654','#1e1726'],'#ffffff','🕵️','el vigilante',['🪙','💍','💎','🏺','👑','🗿'],'🐁',['🐕‍🦺','el perro guardián'],['🖼️','Cuadros con pasadizo'],['🟥','Alfombra gruesa','190,50,50',true],['🚨','la vitrina con alarma',true],['🎒','tu mochila'],'lasers',null,'Un museo lleno de joyas, protegido con láseres.'),
+ train:mk('Estación','🚂',['#b9b4aa','#aba69c','#7a2f2f','#a04a4a','#531e1e'],'#2b2620','🧑‍✈️','el revisor',['🍫','🥨','🥪','🥤','🍱','🧳'],'🐦',['🐕','el perro'],['🚇','Pasos subterráneos'],['🧳','Montón de maletas','110,80,55',true],['📢','el megáfono',true],['🎒','tu mochila'],'trains',null,'Una estación: comida en los andenes y trenes que pasan sin frenar.'),
+ snow:mk('Nieve','❄️',['#e8f1f7','#d8e6ef','#8a5a2b','#a8713a','#6e4520'],'#1f3d1c','🧑‍🌾','el granjero',['🥕','🍅','🌽','🥬','🍆','🎃'],'🐇',['🐺','el lobo'],['🧊','Agujeros en el hielo'],['🌨️','Nieve profunda','170,200,225',true],['🐧','los pingüinos',false],['🏠','tu cabaña'],'ice',null,'El huerto en invierno: todo el suelo es hielo.'),
+ space:mk('Nave','🚀',['#5b6478','#535c70','#1d2233','#39415c','#10131f'],'#ffffff','🧑‍🚀','el astronauta',['💊','🧃','🥫','🍱','🔋','🛰️'],'👽',['👾','el alien'],['⚛️','Teletransportes'],['🧲','Imanes','160,120,255',false],['🤖','los robots',false],['🛸','tu platillo'],'zerog',null,'Una nave espacial donde a ratos falla la gravedad.'),
+ fair:mk('Feria','🎡',['#6a5a9a','#60508e','#c0392b','#e05a4a','#8a2318'],'#ffffff','🤡','el payaso',['🍬','🍭','🍿','🧁','🌭','🧸'],'🐁',['🐒','el mono'],['🎪','Carpas'],['🍡','Chicle pegajoso','255,130,190',true],['🎈','los globos',false],['🎟️','tu taquilla'],'disco','cars','La feria de noche: dulces y focos de colores.'),
+ factory:mk('Fábrica','🏭',['#c9a27a','#bd966e','#6b4226','#8a5a38','#472a16'],'#3a2408','🧑‍🏭','el encargado',['🍬','🍫','🍪','🍩','🧁','🎂'],'🐁',['🤖','el robot'],['🛢️','Tubos'],['🍫','Charco de chocolate','100,55,25',true],['📢','la sirena',true],['📦','tu caja'],'belt','burn','Una fábrica de chocolate con cintas que lo arrastran todo.',{burn:{e:'🔨',sh:'¡Aplastado!',t:'Prensas: aro naranja = va a bajar. Sal de ahí'}}),
+ haunted:mk('Mansión','👻',['#5f5470','#574c68','#2a2233','#40354d','#1a1422'],'#ffffff','🧛','el vampiro',['🍬','🍭','🍫','🍪','🍎','🎃'],'🕷️',['🐈‍⬛','el gato negro'],['🪞','Espejos'],['🕸️','Telarañas','235,235,235',true],['🦇','los murciélagos',false],['⚰️','tu ataúd'],'ghosts',null,'Una casa encantada: caramelos de Halloween y fantasmas tímidos.'),
+ market:mk('Mercado','🧺',['#c8c2b4','#bcb6a8','#b5452c','#d96a4e','#7d2d1b'],'#2b2620','🧔','el vendedor',['🍓','🧅','🥖','🐟','🧀','🍉'],'🐈',['🐕','el perro'],['🕳️','Alcantarillas'],['💧','Charcos','90,170,255',true],['🐓','el gallo',false],['🧺','tu cesta'],'crowd','awn','Un mercado en la calle, lleno de gente con prisa.')
+};
+WD.volcano=mk('Volcán','🌋',['#7a4a3a','#6f4234','#3a2420','#5a3a32','#241512'],'#ffffff','🦖','el dinosaurio',['🥚','🍄','🍖','🦴','💎','🏆'],'🦎',['🦂','el escorpión'],['🕳️','Cuevas'],['🌫️','Ceniza','60,60,60',true],['🦅','las águilas',false],['⛺','tu tienda'],'burn',null,'La ladera de un volcán, con géiseres de lava.',{burn:{e:'🌋',sh:'¡Lava!',t:'Géiseres de lava: aro naranja = va a estallar'}});
+WD.desert=mk('Desierto','🏜️',['#e6c88a','#dcbc7a','#b5713a','#cf8d52','#8a5226'],'#5a4310','🤠','el vaquero',['🫘','🌶️','🌮','🥖','🍉','🏺'],'🦎',['🦂','el escorpión'],['🕳️','Madrigueras'],['⏳','Arena blanda','190,150,80',true],['🐍','las serpientes',false],['⛺','tu tienda'],'wind',null,'El desierto, donde el viento sopla a rachas.');
+WD.moon=mk('Luna','🌙',['#9a9aa8','#8e8e9c','#1a1a2a','#34344a','#0e0e18'],'#1a1a2a','🧑‍🚀','el astronauta',['🧀','⭐','🔩','🪨','📡','🚩'],'👽',['🤖','el róver'],['🕳️','Cráteres'],['🌫️','Polvo lunar','225,225,235',true],['🛰️','los satélites',false],['🚀','tu cohete'],'coco',null,'La superficie de la Luna, bajo una lluvia de meteoritos.',{coco:{e:'☄️',sh:'¡Meteorito!',t:'Meteoritos: si ves una sombra en el suelo, apártate'}});
+WD.cinema=mk('Cine','🎬',['#7a2f3a','#702a34','#2a1216','#4a2228','#1a0a0d'],'#ffffff','🧑‍💼','el acomodador',['🍿','🍬','🥤','🌭','🍫','🎟️'],'🐁',['🧹','el barrendero'],['🚪','Salidas'],['🥤','Refresco derramado','150,90,40',true],['📱','los móviles',true],['🎒','tu mochila'],'blackout',null,'Una sala de cine: cuando empieza la película, se apagan las luces.');
+WD.lab=mk('Laboratorio','🧪',['#cfe3e0','#bfd6d2','#3a6a66','#58908a','#244a47'],'#17403c','🧑‍🔬','la científica',['💊','🧫','🧪','🔬','🧬','⚗️'],'🐁',['🤖','el robot'],['⚛️','Portales'],['🟢','Moco verde','90,200,90',true],['🚨','la alarma',true],['📦','tu caja'],'flip',null,'Un laboratorio con experimentos que te confunden.');
+WD.swamp=mk('Pantano','🐸',['#5a7a4a','#527243','#2f4a2a','#47683f','#1e3219'],'#0f2a12','🐊','el cocodrilo',['🪰','🐛','🍄','🐟','🪷','🐚'],'🐸',['🐍','la serpiente'],['🪵','Troncos huecos'],['🟤','Barro','100,75,40',true],['🦆','los patos',false],['🛖','tu choza'],'rotten',null,'Un pantano donde no toda la comida está buena.');
+WD.river=mk('Río','🏞️',['#6fb3d9','#63a8cf','#4a7a3a','#63994f','#335a27'],'#0c3a5a','🎣','el pescador',['🐟','🦐','🐚','🦀','🐠','🐡'],'🦆',['🦦','la nutria'],['🪨','Rocas huecas'],['🌿','Juncos','60,150,90',true],['🐸','las ranas',false],['🛶','tu canoa'],'belt',null,'Un río poco profundo con corrientes fuertes.',{belt:{e:'🌊',t:'Corrientes que te arrastran de lado'}});
+WD.scrap=mk('Desguace','🔩',['#9a9488','#8e887c','#4a4640','#66615a','#2e2b27'],'#1e1c19','👷','el chatarrero',['🔩','⚙️','🔋','💡','📻','📺'],'🐀',['🐕','el perro'],['🛢️','Bidones'],['⚫','Mancha de aceite','30,30,30',true],['🐦','los cuervos',false],['🧰','tu caja'],'pull',null,'Un desguace con un imán gigante en el centro.');
+WD.library=mk('Biblioteca','📚',['#c9b28a','#bda67e','#5a3a22','#7a5434','#3d2614'],'#3a2408','🧑‍🏫','la bibliotecaria',['🔖','✏️','📕','📗','📜','🏆'],'🐁',['🐈','el gato'],['📚','Estanterías giratorias'],['📄','Montón de papeles','240,240,230',true],['🔔','la campanilla',true],['🎒','tu mochila'],'quiet',null,'Una biblioteca en la que hay que guardar silencio.');
+WD.airport=mk('Aeropuerto','✈️',['#c4c8cc','#b6babf','#2f4f6f','#4a6f93','#1f3650'],'#1f2c3a','👮','el policía',['🍬','🥨','🥪','🧃','🧳','💼'],'🐦',['🐕‍🦺','el perro policía'],['🛗','Ascensores'],['🧳','Montón de maletas','110,80,55',true],['📢','la megafonía',true],['🎒','tu mochila'],'trains',null,'Un aeropuerto con carros de maletas a toda velocidad.',{trains:{e:'🛻',sh:'¡El carro de maletas!',t:'Carros de maletas: cuando parpadee el aviso, sal del carril'}});
+WD.stadium=mk('Estadio','⚽',['#3f9a4a','#368d41','#2a3a6a','#44588f','#1a2648'],'#0f2a12','🧑‍⚖️','el árbitro',['🥜','🍟','🌭','🥤','🧢','🏆'],'🐦',['🐕','el perro'],['🚪','Vestuarios'],['💦','Aspersores','90,170,255',false],['📣','los hinchas',true],['🎒','tu mochila'],'cars',null,'Un estadio en pleno calentamiento, con balones por todas partes.',{cars:{e:'⚽',t:'Balones que rebotan y te mandan lejos'}});
+WD.pyramid=mk('Pirámide','🐫',['#d8b878','#ceac6a','#8a6a3a','#a88650','#5e4622'],'#4a3410','🧟','la momia',['🪙','💍','🏺','📜','👑','🗿'],'🪲',['🐍','la cobra'],['🚪','Puertas secretas'],['⏳','Arenas movedizas','190,150,80',true],['🐈','los gatos sagrados',false],['⚱️','tu vasija'],'lasers',null,'El interior de una pirámide llena de trampas.',{lasers:{e:'🗡️',sh:'¡Pinchos!',t:'Trampas de pinchos: cruza solo cuando estén bajadas'}});
+WD.road=mk('Carretera','🛣️',['#6a6a70','#606066','#3a7a3a','#52994f','#255225'],'#ffffff','👷','el obrero',['🍬','🍩','🍔','🥤','🍕','🎁'],'🐦',['🐕','el perro'],['🕳️','Alcantarillas'],['🚧','Asfalto fresco','20,20,20',true],['🚨','las alarmas de coche',true],['🧺','tu cesta'],'carts',null,'Una carretera con mucho tráfico.',{carts:{e:'🚙',t:'Coches que cruzan y te empujan'}});
+WD.meadow=mk('Prado','🌼',['#7ac46a','#6fb95f','#c9a23a','#e0bd58','#8f7222'],'#1f3d1c','🧑‍🌾','el apicultor',['🌸','🍓','🍯','🌻','🍎','🧺'],'🐛',['🦡','el tejón'],['🕳️','Toperas'],['🍯','Miel derramada','230,170,40',true],['🐑','las ovejas',false],['🛖','tu madriguera'],'bees',null,'Un prado en flor, con colmenas cerca.');
+WD.theater=mk('Teatro','🎭',['#8a3a4a','#7f3443','#3a1820','#5a2a34','#220c12'],'#ffffff','🎩','el director',['🌹','🎀','🎟️','🎻','🎭','👑'],'🐁',['🐩','el caniche'],['🚪','Trampillas'],['🎀','Telones caídos','200,60,80',true],['🎺','las trompetas',true],['🧳','tu baúl'],'follow',null,'Un escenario donde el foco siempre busca al protagonista.');
+var SUR={
+ fake:{e:'🧑‍🌾',t:'Hay dos vigilantes, pero uno es falso: no sabrás cuál hasta que encienda la luz'},
+ burn:{e:'🔥',sh:'¡Te quemas!',t:'Aro naranja = peligro: sal antes de que se ponga rojo'},
+ cams:{e:'📹',t:'Cámaras que giran: no te quedes en su zona'},
+ carts:{e:'🛒',t:'Carritos que cruzan y te empujan'},
+ waves:{e:'🌊',t:'Marea: en el agua vas lento y no puedes comer'},
+ lasers:{e:'🔴',sh:'¡Alarma!',t:'Láseres: cruza solo cuando estén apagados'},
+ ice:{e:'❄️',t:'Hielo: resbalas y tardas en frenar'},
+ disco:{e:'🎡',t:'Focos de colores: no te quedes dentro'},
+ cars:{e:'🚗',t:'Coches de choque que te lanzan lejos'},
+ tilt:{e:'⚓',t:'El suelo se inclina: tú y la comida rodáis hacia un lado'},
+ dark:{e:'🕯️',t:'Está oscuro: solo ves cerca de ti y de las antorchas'},
+ trains:{e:'🚂',sh:'¡El tren!',t:'Trenes: cuando parpadee el aviso, sal de la vía'},
+ coco:{e:'🥥',sh:'¡Coco!',t:'Cocos: si ves una sombra en el suelo, apártate'},
+ zerog:{e:'🛰️',t:'A ratos falla la gravedad: todo flota y cuesta frenar'},
+ belt:{e:'➡️',t:'Cintas que te arrastran de lado'},
+ ghosts:{e:'👻',t:'Fantasmas: solo avanzan cuando les das la espalda'},
+ crowd:{e:'🚶',t:'Gente con prisa: si te pisan, te quedas aturdido'},
+ awn:{e:'⛱️',t:'Toldos: te esconden, pero solo 3 segundos'},
+ wind:{e:'💨',t:'Rachas de viento: te empujan unos segundos hacia donde marca la flecha'},
+ blackout:{e:'💡',t:'A ratos se apagan las luces y solo ves cerca de ti'},
+ flip:{e:'🙃',t:'A ratos los controles van al revés'},
+ rotten:{e:'🤢',t:'Comida podrida: te encoge y te quita 3 segundos'},
+ pull:{e:'🧲',t:'Imán gigante: a ratos te atrae hacia el centro'},
+ quiet:{e:'🤫',t:'Silencio: si corres mucho, te oyen. Ve despacio'},
+ bees:{e:'🐝',t:'Abejas: te siguen mientras te mueves. Quédate quieto y te ignoran'},
+ follow:{e:'🔦',t:'Un foco te sigue sin parar: no dejes que te alcance'}
+};
+var EN={"Ejemplos animados": "Animated examples", "Desliza el dedo por cualquier parte: el topo se mueve igual que tu dedo, sin tener que tocarlo.": "Slide your finger anywhere: the mole moves just like your finger, you don't need to touch it.", "Pasa por encima de lo que pide la lista de arriba para comértelo.": "Move over what the list at the top asks for to eat it.", "Círculo de puntos = aún es grande. Come cosas pequeñas, crece y vuelve a por ello.": "Dotted circle = still too big. Eat small things, grow, and come back for it.", "No te quedes en el círculo de luz: si el aro rojo se llena, pierdes un corazón. Espera fuera a que pase.": "Stay out of the light circle: if the red ring fills up, you lose a heart. Wait outside until it passes.", ": entras por uno y sales por otro. Perfecto para escapar de quien te persigue.": ": go in one and come out another. Perfect for escaping whoever is chasing you.", " te quita la comida. Cuando hayas crecido, cómetelo: vale 50 puntos.": " steals your food. Once you have grown, eat it: it is worth 50 points.", "En algunos niveles lo que comes va a la mochila y no cuenta hasta llevarlo a ": "In some levels what you eat goes into your backpack and does not count until you bring it to ", "Las trampas avisan: naranja es aviso, rojo es peligro. Sal en cuanto veas el naranja.": "Traps warn you: orange is a warning, red is danger. Leave as soon as you see orange.", "Come varias cosas seguidas para hacer combo: cada una vale más que la anterior.": "Eat several things in a row for a combo: each one is worth more than the last.", "Así no": "Not like this", "Así sí": "Like this", "Aún es grande": "Still too big", "aviso": "warning", "peligro": "danger","En este nivel":"In this level","Pausa":"Paused","Continuar":"Resume","Reiniciar nivel":"Restart level","Menú principal":"Main menu","Niveles de este mundo":"Levels of this world","Huerto": "Garden", "Cocina": "Kitchen", "Barco": "Ship", "Playa": "Beach", "Castillo": "Castle", "Súper": "Store", "Selva": "Jungle", "Museo": "Museum", "Estación": "Station", "Nieve": "Snow", "Nave": "Spaceship", "Feria": "Funfair", "Fábrica": "Factory", "Mansión": "Mansion", "Mercado": "Market", "Volcán": "Volcano", "Desierto": "Desert", "Luna": "Moon", "Cine": "Cinema", "Laboratorio": "Lab", "Pantano": "Swamp", "Río": "River", "Desguace": "Scrapyard", "Biblioteca": "Library", "Aeropuerto": "Airport", "Estadio": "Stadium", "Pirámide": "Pyramid", "Carretera": "Road", "Prado": "Meadow", "Teatro": "Theater", "el granjero": "the farmer", "el cocinero": "the cook", "el capitán": "the captain", "el socorrista": "the lifeguard", "el guardia real": "the royal guard", "el guardia": "the guard", "el gorila": "the gorilla", "el vigilante": "the watchman", "el revisor": "the conductor", "el astronauta": "the astronaut", "el payaso": "the clown", "el encargado": "the foreman", "el vampiro": "the vampire", "el vendedor": "the seller", "el dinosaurio": "the dinosaur", "el vaquero": "the cowboy", "el acomodador": "the usher", "la científica": "the scientist", "el cocodrilo": "the crocodile", "el pescador": "the fisherman", "el chatarrero": "the scrap dealer", "la bibliotecaria": "the librarian", "el policía": "the police officer", "el árbitro": "the referee", "la momia": "the mummy", "el obrero": "the worker", "el apicultor": "the beekeeper", "el director": "the director", "el perro": "the dog", "el gato": "the cat", "el pulpo": "the octopus", "el cangrejo": "the crab", "el mastín": "the mastiff", "el robot limpiador": "the cleaning robot", "el jaguar": "the jaguar", "el perro guardián": "the guard dog", "el lobo": "the wolf", "el alien": "the alien", "el mono": "the monkey", "el robot": "the robot", "el gato negro": "the black cat", "el escorpión": "the scorpion", "el róver": "the rover", "el barrendero": "the sweeper", "la serpiente": "the snake", "la nutria": "the otter", "el perro policía": "the police dog", "la cobra": "the cobra", "el tejón": "the badger", "el caniche": "the poodle", "Túneles": "Tunnels", "Montaplatos": "Dumbwaiters", "Escotillas": "Hatches", "Hoyos de arena": "Sand holes", "Pasadizos secretos": "Secret passages", "Ascensores": "Elevators", "Troncos huecos": "Hollow logs", "Cuadros con pasadizo": "Paintings with a passage", "Pasos subterráneos": "Underpasses", "Agujeros en el hielo": "Ice holes", "Teletransportes": "Teleporters", "Carpas": "Tents", "Tubos": "Pipes", "Espejos": "Mirrors", "Alcantarillas": "Sewers", "Cuevas": "Caves", "Madrigueras": "Burrows", "Cráteres": "Craters", "Salidas": "Exits", "Portales": "Portals", "Rocas huecas": "Hollow rocks", "Bidones": "Barrels", "Estanterías giratorias": "Revolving bookcases", "Vestuarios": "Locker rooms", "Puertas secretas": "Secret doors", "Toperas": "Molehills", "Trampillas": "Trapdoors", "Aspersores": "Sprinklers", "Suelo enjabonado": "Soapy floor", "Redes": "Nets", "Algas": "Seaweed", "Telarañas": "Cobwebs", "Suelo fregado": "Wet floor", "Arenas movedizas": "Quicksand", "Alfombra gruesa": "Thick carpet", "Montón de maletas": "Pile of suitcases", "Nieve profunda": "Deep snow", "Imanes": "Magnets", "Chicle pegajoso": "Sticky gum", "Charco de chocolate": "Chocolate puddle", "Charcos": "Puddles", "Ceniza": "Ash", "Arena blanda": "Soft sand", "Polvo lunar": "Moon dust", "Refresco derramado": "Spilled soda", "Moco verde": "Green slime", "Barro": "Mud", "Juncos": "Reeds", "Mancha de aceite": "Oil stain", "Montón de papeles": "Pile of papers", "Miel derramada": "Spilled honey", "Telones caídos": "Fallen curtains", "Asfalto fresco": "Fresh asphalt", "las gallinas": "the hens", "el timbre": "the bell", "el loro": "the parrot", "el bebé": "the baby", "las ocas": "the geese", "la alarma": "the alarm", "los loros": "the parrots", "la vitrina con alarma": "the alarmed display case", "el megáfono": "the megaphone", "los pingüinos": "the penguins", "los robots": "the robots", "los globos": "the balloons", "la sirena": "the siren", "los murciélagos": "the bats", "el gallo": "the rooster", "las águilas": "the eagles", "las serpientes": "the snakes", "los satélites": "the satellites", "los móviles": "the phones", "los patos": "the ducks", "las ranas": "the frogs", "los cuervos": "the crows", "la campanilla": "the little bell", "la megafonía": "the loudspeakers", "los hinchas": "the fans", "los gatos sagrados": "the sacred cats", "las alarmas de coche": "the car alarms", "las ovejas": "the sheep", "las trompetas": "the trumpets", "tu madriguera": "your burrow", "tu cesta": "your basket", "tu bote": "your boat", "tu concha": "your shell", "tu escondite": "your hideout", "tu bolsa": "your bag", "tu cabaña": "your cabin", "tu mochila": "your backpack", "tu platillo": "your saucer", "tu taquilla": "your ticket booth", "tu caja": "your box", "tu ataúd": "your coffin", "tu tienda": "your tent", "tu cohete": "your rocket", "tu choza": "your hut", "tu canoa": "your canoe", "tu vasija": "your urn", "tu baúl": "your trunk", "El huerto del granjero: verduras frescas y un dueño con linterna.": "The farmer's garden: fresh vegetables and an owner with a flashlight.", "La cocina de un restaurante: comida por el suelo y fogones que arden.": "A restaurant kitchen: food on the floor and burners that flare up.", "La cubierta de un barco pirata que no para de balancearse.": "The deck of a pirate ship that never stops rocking.", "La playa: meriendas en la arena y una marea que sube y baja.": "The beach: picnics on the sand and a tide that rises and falls.", "El banquete del rey, de noche: solo se ve cerca de las antorchas.": "The king's banquet at night: you can only see near the torches.", "Un supermercado de noche, lleno de cámaras.": "A supermarket at night, full of cameras.", "La selva: fruta por todas partes y monos que tiran cocos.": "The jungle: fruit everywhere and monkeys throwing coconuts.", "Un museo lleno de joyas, protegido con láseres.": "A museum full of jewels, protected by lasers.", "Una estación: comida en los andenes y trenes que pasan sin frenar.": "A station: food on the platforms and trains that never brake.", "El huerto en invierno: todo el suelo es hielo.": "The garden in winter: the whole floor is ice.", "Una nave espacial donde a ratos falla la gravedad.": "A spaceship where gravity fails now and then.", "La feria de noche: dulces y focos de colores.": "The funfair at night: sweets and colored spotlights.", "Una fábrica de chocolate con cintas que lo arrastran todo.": "A chocolate factory with belts that drag everything along.", "Una casa encantada: caramelos de Halloween y fantasmas tímidos.": "A haunted house: Halloween candy and shy ghosts.", "Un mercado en la calle, lleno de gente con prisa.": "A street market full of people in a hurry.", "La ladera de un volcán, con géiseres de lava.": "The slope of a volcano, with lava geysers.", "El desierto, donde el viento sopla a rachas.": "The desert, where the wind blows in gusts.", "La superficie de la Luna, bajo una lluvia de meteoritos.": "The surface of the Moon, under a meteor shower.", "Una sala de cine: cuando empieza la película, se apagan las luces.": "A movie theater: when the film starts, the lights go out.", "Un laboratorio con experimentos que te confunden.": "A lab with experiments that confuse you.", "Un pantano donde no toda la comida está buena.": "A swamp where not all the food is good.", "Un río poco profundo con corrientes fuertes.": "A shallow river with strong currents.", "Un desguace con un imán gigante en el centro.": "A scrapyard with a giant magnet in the middle.", "Una biblioteca en la que hay que guardar silencio.": "A library where you must keep quiet.", "Un aeropuerto con carros de maletas a toda velocidad.": "An airport with baggage carts at full speed.", "Un estadio en pleno calentamiento, con balones por todas partes.": "A stadium during warm-up, with balls everywhere.", "El interior de una pirámide llena de trampas.": "Inside a pyramid full of traps.", "Una carretera con mucho tráfico.": "A road with heavy traffic.", "Un prado en flor, con colmenas cerca.": "A meadow in bloom, with beehives nearby.", "Un escenario donde el foco siempre busca al protagonista.": "A stage where the spotlight always seeks the star.", "Hay dos vigilantes, pero uno es falso: no sabrás cuál hasta que encienda la luz": "There are two guards, but one is fake: you won't know which until the light comes on", "Aro naranja = peligro: sal antes de que se ponga rojo": "Orange ring = danger: get out before it turns red", "Cámaras que giran: no te quedes en su zona": "Rotating cameras: stay out of their zone", "Carritos que cruzan y te empujan": "Carts that cross and push you", "Marea: en el agua vas lento y no puedes comer": "Tide: in the water you're slow and can't eat", "Láseres: cruza solo cuando estén apagados": "Lasers: cross only when they're off", "Hielo: resbalas y tardas en frenar": "Ice: you slide and take a while to stop", "Focos de colores: no te quedes dentro": "Colored spotlights: stay out of them", "Coches de choque que te lanzan lejos": "Bumper cars that knock you away", "El suelo se inclina: tú y la comida rodáis hacia un lado": "The floor tilts: you and the food roll to one side", "Está oscuro: solo ves cerca de ti y de las antorchas": "It's dark: you only see near you and the torches", "Trenes: cuando parpadee el aviso, sal de la vía": "Trains: when the warning flashes, get off the track", "Cocos: si ves una sombra en el suelo, apártate": "Coconuts: if you see a shadow on the ground, move away", "A ratos falla la gravedad: todo flota y cuesta frenar": "Gravity fails now and then: everything floats and it's hard to stop", "Cintas que te arrastran de lado": "Belts that drag you sideways", "Fantasmas: solo avanzan cuando les das la espalda": "Ghosts: they only move when your back is turned", "Gente con prisa: si te pisan, te quedas aturdido": "People in a hurry: if they step on you, you're stunned", "Toldos: te esconden, pero solo 3 segundos": "Awnings: they hide you, but only for 3 seconds", "Rachas de viento: te empujan unos segundos hacia donde marca la flecha": "Wind gusts: they push you for a few seconds where the arrow points", "A ratos se apagan las luces y solo ves cerca de ti": "Now and then the lights go out and you only see near you", "A ratos los controles van al revés": "Now and then the controls are reversed", "Comida podrida: te encoge y te quita 3 segundos": "Rotten food: it shrinks you and costs 3 seconds", "Imán gigante: a ratos te atrae hacia el centro": "Giant magnet: now and then it pulls you to the center", "Silencio: si corres mucho, te oyen. Ve despacio": "Silence: if you rush, they hear you. Go slowly", "Abejas: te siguen mientras te mueves. Quédate quieto y te ignoran": "Bees: they follow you while you move. Stay still and they ignore you", "Un foco te sigue sin parar: no dejes que te alcance": "A spotlight follows you nonstop: don't let it catch you", "Prensas: aro naranja = va a bajar. Sal de ahí": "Presses: orange ring = about to drop. Get out", "Géiseres de lava: aro naranja = va a estallar": "Lava geysers: orange ring = about to erupt", "Meteoritos: si ves una sombra en el suelo, apártate": "Meteorites: if you see a shadow on the ground, move away", "Corrientes que te arrastran de lado": "Currents that drag you sideways", "Carros de maletas: cuando parpadee el aviso, sal del carril": "Baggage carts: when the warning flashes, leave the lane", "Balones que rebotan y te mandan lejos": "Bouncing balls that knock you away", "Trampas de pinchos: cruza solo cuando estén bajadas": "Spike traps: cross only when they're down", "Coches que cruzan y te empujan": "Cars that cross and push you", "¡Te quemas!": "Burned!", "¡Alarma!": "Alarm!", "¡El tren!": "Train!", "¡Coco!": "Coconut!", "¡Aplastado!": "Squashed!", "¡Lava!": "Lava!", "¡Meteorito!": "Meteorite!", "¡El carro de maletas!": "Baggage cart!", "¡Pinchos!": "Spikes!", "¡Te ha visto!": "Spotted!", "¡Te atrapó!": "Caught!", "¡Shhh! Te han oído": "Shhh! They heard you", "¡Picotazo!": "Stung!", "¡Bu!": "Boo!", " Pierdes el botín": " You lose your loot", "¡Zas!": "Whoosh!", "Se han dormido": "They fell asleep", "¡Uno se despierta!": "One is waking up!", "¡Sin gravedad!": "Zero gravity!", "¡Pegado! -3 s": "Stuck! -3 s", "¡Puaj! -3 s": "Yuck! -3 s", "¡Pisotón!": "Stomped!", "¡Pum!": "Bam!", "¡Invisible!": "Invisible!", "ñam": "nom", "¡A salvo!": "Safe!", " se va": " leaves", "SIN GRAVEDAD": "ZERO GRAVITY", "CONTROLES AL REVÉS": "CONTROLS REVERSED", "🕳️ Desliza el dedo por cualquier parte de la pantalla para mover al topo y cómete lo que pide la lista de arriba.": "🕳️ Slide your finger anywhere on the screen to move the mole, and eat what the list at the top asks for.", "🥬 Lo que tiene círculo de puntos es demasiado grande. Come otras cosas para crecer.": "🥬 Anything with a dotted circle is too big. Eat other things to grow.", "🐇 Un conejo se come tu huerto. Date prisa, o crece y cómetelo a él.": "🐇 A rabbit is eating your garden. Hurry up, or grow and eat it too.", "🔦 El granjero vigila: no te quedes dentro del círculo de luz. A ratos se va y luego vuelve.": "🔦 The farmer is watching: stay out of the light circle. He leaves now and then, and comes back.", "🍄 La seta te hace invisible unos segundos. ⏰ El reloj te da tiempo extra.": "🍄 The mushroom makes you invisible for a few seconds. ⏰ The clock gives you extra time.", "🐕 Hay un perro guardián. Si se acerca, aléjate de él.": "🐕 There's a guard dog. If it gets close, move away.", "👑 Cómete todo lo demás y entonces podrás con el premio gigante": "👑 Eat everything else and then you can take the giant prize", ": entras por uno y sales por otro": ": go in one, come out another", ": entra y sales por otro": ": go in and come out another", ": ahí vas muy lento": ": you move very slowly there", " No toques ": " Don't touch ", "la luz irá a por ti": "the light will come for you", "pierdes 3 segundos": "you lose 3 seconds", " Lo que comes no cuenta hasta llevarlo a ": " What you eat doesn't count until you bring it to ", ". Dentro no te ven": ". Inside, they can't see you", " No te quedes en el círculo de luz de ": " Stay out of the light circle of ", " Aléjate de ": " Keep away from ", " Te quita la comida. Crece y cómetelo": " Steals your food. Grow and eat it", " Te quita la comida. Crece y podrás comértelo": " Steals your food. Grow and you'll be able to eat it", " ¡Ya eres grande: cómetelo!": " You're big enough now: eat it!", "🍄 Invisible unos segundos · ⏰ tiempo extra": "🍄 Invisible for a few seconds · ⏰ extra time", "🌟 Estrella: 150 puntos y un corazón, dura poco": "🌟 Star: 150 points and a heart, doesn't last long", " Lleva el botín a ": " Take your loot to ", " para que cuente": " so it counts", " Aro naranja: sal de ahí ya": " Orange ring: get out now", " ¡Que viene! Sal de ahí": " It's coming! Get out", " Esa sombra es algo que cae: apártate": " That shadow is something falling: move away", "🌊 En el agua vas lento y no puedes comer: espera a que baje": "🌊 In the water you're slow and can't eat: wait for it to go down", "🛰️ Sin gravedad todo flota y te cuesta frenar. Dura unos segundos": "🛰️ With no gravity everything floats and it's hard to stop. It lasts a few seconds", "⚓ El barco se inclina: empuja en contra para no rodar": "⚓ The ship is tilting: push against it so you don't roll", "➡️ La cinta te arrastra: crúzala rápido": "➡️ The belt drags you: cross it quickly", "❄️ Sobre hielo resbalas: frena antes de llegar": "❄️ You slide on ice: brake before you get there", "🕯️ Solo ves cerca de ti y de las antorchas": "🕯️ You only see near you and the torches", "👑 Primero cómete todo lo demás": "👑 Eat everything else first", "El círculo de puntos indica que aún es grande: come otras cosas para crecer": "The dotted circle means it's still too big: eat other things to grow", "⛱️ Ya te han visto bajo el toldo: sal y vuelve luego": "⛱️ They've seen you under the awning: leave and come back later", "🔦 No te quedes dentro del círculo de luz": "🔦 Stay out of the light circle", "🍄 Seta: te hace invisible unos segundos": "🍄 Mushroom: makes you invisible for a few seconds", "⏰ Reloj: 8 segundos extra": "⏰ Clock: 8 extra seconds", "🌟 ¡Estrella! 150 puntos y un corazón, pero dura muy poco": "🌟 Star! 150 points and a heart, but it's gone fast", "💨 ¡Viene una racha de viento! Mira la flecha": "💨 A gust of wind is coming! Watch the arrow", "🧲 El imán se enciende: aléjate del centro": "🧲 The magnet is switching on: get away from the center", "🙃 Controles al revés unos segundos: mueve el dedo al contrario": "🙃 Controls reversed for a few seconds: move your finger the other way", "💡 Se apagan las luces: solo verás cerca de ti": "💡 The lights are going out: you'll only see near you", "🐝 Si te quedas quieto, la abeja te ignora": "🐝 If you stay still, the bee ignores you", "👻 Solo se mueve si le das la espalda: mírale para pararlo": "👻 It only moves when your back is turned: face it to stop it", "Topo ladrón": "Mole Thief", "Ayuda": "Help", "Elige un mundo": "Pick a world", "Mezcla al azar de mundos": "Random mix of worlds", "Mundos": "Worlds", "Jefe": "Boss", "Volver al menú": "Back to menu", "Empezar": "Start", "Reintentar": "Retry", "Siguiente nivel": "Next level", "Otra mezcla": "Another mix", "Jugar otra vez": "Play again", "Te han pillado": "You got caught", "Se acabó el tiempo": "Time's up", "Juego completado": "Game complete", " superado": " cleared", " mezclado": " mix", "Te has quedado sin corazones.": "You've run out of hearts.", "No has completado la lista.": "You didn't complete the list.", "Puntos": "Points", "Siguiente: ": "Next: ", "Nuevo mundo: ": "New world: ", "Mezcla al azar": "Random mix", " con el aspecto de ": " with the look of ", "¡Mezcla!": "Mix!", " Hoy se cuela algo de ": " Today something sneaks in from ", "Cómo se juega": "How to play", "👆 Desliza el dedo por cualquier parte de la pantalla: el topo se mueve en esa dirección.": "👆 Slide your finger anywhere on the screen: the mole moves in that direction.", "📋 Cómete lo que pide la lista de arriba antes de que se acabe el tiempo.": "📋 Eat what the list at the top asks for before time runs out.", "⭕ Lo que tiene un círculo de puntos es demasiado grande: come otras cosas para crecer.": "⭕ Anything with a dotted circle is too big: eat other things to grow.", "🔦 Evita la luz de los vigilantes y todo lo que te persiga. Tienes 3 corazones.": "🔦 Avoid the guards' light and anything that chases you. You have 3 hearts.", "🔥 Come seguido para hacer combo y ganar más puntos.": "🔥 Eat quickly in a row to build a combo and score more.", "💬 Cada mundo tiene sus propias sorpresas. Antes de cada nivel verás qué hay, y durante la partida aparecen pistas abajo.": "💬 Each world has its own surprises. Before each level you see what's in it, and hints appear at the bottom while you play.", "🔀 Los niveles con este símbolo mezclan dos mundos. 👑 es el jefe del mundo.": "🔀 Levels with this symbol mix two worlds. 👑 is the world's boss.", "niveles": "levels"};
+var lang='es';
+try{var sv=null;try{sv=localStorage.getItem('topo_lang')}catch(_){}lang=(sv||navigator.language||'es').slice(0,2)==='es'?'es':'en'}catch(_){lang='es'}
+function tr(s){return lang==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function mkEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function sk(w,k){var o=w.sk[k]||{},d=SUR[k];return {e:o.e||d.e,t:o.t||d.t,sh:o.sh||d.sh}}
+function st(w,k){var q=sk(w,k);return q.e+' '+tr(q.t)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+var ORDER=['kitchen','desert','ship','library','beach','volcano','castle','lab','super','meadow','jungle','cinema','museum','river','train','moon','snow','scrap','space','theater','fair','swamp','factory','airport','haunted','stadium','market','pyramid','road'];
+var NEEDS=[{a:4,c:3},{b:4,d:2},{c:3,e:2},{a:4,e:2},{b:3,d:2}],IT={a:6,b:5,c:4,d:3,e:2};
+var LV=[
+ {th:'garden',items:{a:7,b:5,c:4},need:{a:4,b:3},time:45,tut:'🕳️ Desliza el dedo por cualquier parte de la pantalla para mover al topo y cómete lo que pide la lista de arriba.'},
+ {th:'garden',items:{a:6,b:5,c:4,d:3},need:{c:3,d:2},time:50,tut:'🥬 Lo que tiene círculo de puntos es demasiado grande. Come otras cosas para crecer.'},
+ {th:'garden',items:{a:6,b:6,c:4,d:3},need:{b:3,d:2},time:55,rv:1,tut:'🐇 Un conejo se come tu huerto. Date prisa, o crece y cómetelo a él.'},
+ {th:'garden',items:IT,need:{c:3,e:1},time:60,guard:0.9,rv:1,tut:'🔦 El granjero vigila: no te quedes dentro del círculo de luz. A ratos se va y luego vuelve.'},
+ {th:'garden',items:IT,need:{d:2,e:2},time:60,guard:1,pu:true,rv:2,tut:'🍄 La seta te hace invisible unos segundos. ⏰ El reloj te da tiempo extra.'},
+ {th:'garden',items:IT,need:{b:4,e:2},time:65,guard:1,chaser:70,pu:true,rv:1,tut:'🐕 Hay un perro guardián. Si se acerca, aléjate de él.'}
+];
+function both(d){return d.sur2?[d.sur,d.sur2]:[d.sur]}
+function other(i,k){return WD[ORDER[(i+k)%ORDER.length]].sur}
+var GEN=[
+ function(w,d,i){return {time:65,sur:[d.sur],portal:i%2?3:2,rv:1}},
+ function(w,d,i){return {time:70,sur:both(d),guard:0.9,slow:true,rv:1}},
+ function(w,d,i){return {time:75,sur:[d.sur],guard:0.95,squeal:2,star:true,pu:true,portal:2,rv:1}},
+ function(w,d,i){return {time:85,mix:ORDER[(i+11)%ORDER.length],sur:[d.sur,other(i,11)],home:true,portal:2,star:true,rv:1}},
+ function(w,d,i){return {time:85,sur:both(d),guard:1,chaser:60,slow:true,pu:true,rv:2}},
+ function(w,d,i){return {time:90,mix:ORDER[(i+7)%ORDER.length],sur:[d.sur,other(i,7)],guard:1,squeal:2,star:true,pu:true,portal:3,rv:1}},
+ function(w,d,i){return {time:95,mix:ORDER[(i+17)%ORDER.length],sur:[d.sur,other(i,17)],guard:1,home:true,chaser:62,slow:true,star:true,pu:true,rv:1}},
+ function(w,d,i){return {time:100,boss:true,items:{a:5,b:5,c:4,d:3,e:2},need:{z:1},sur:[d.sur],guard:1.05,portal:2,squeal:2,star:true,pu:true}}
+];
+GEN.forEach(function(g,r){
+ if(r===2)LV.push({th:'garden',rd:3,items:IT,need:{a:4,d:2},time:70,guard:1,portal:2,squeal:3,slow:true,star:true,rv:1});
+ if(r===4)LV.push({th:'garden',rd:5,items:IT,need:{b:3,e:2},time:80,sur:['fake'],guard:1,home:true,portal:2,star:true,rv:1});
+ ORDER.forEach(function(w,i){
+  var L=g(w,WD[w],i);L.th=w;L.rd=r+1;if(!L.items)L.items=IT;if(!L.need)L.need=NEEDS[(i+r)%5];
+  if(L.sur[0]===L.sur[1])L.sur=[L.sur[0]];
+  LV.push(L);
+ });
+});
+LV.push({th:'garden',rd:9,items:{a:5,b:5,c:4,d:3,e:2},need:{z:1},time:95,guard:1.1,chaser:70,portal:2,star:true,squeal:2,slow:true,boss:true});
+LV.forEach(function(L){L.S={};(L.sur||[]).forEach(function(k){L.S[k]=true})});
+var NCAMP=LV.length,RN=NCAMP;
+function makeRandom(){
+ var keys=Object.keys(SUR).filter(function(k){return k!=='fake'}),sur=[];
+ while(sur.length<3){var k=pick(keys);if(sur.indexOf(k)<0)sur.push(k)}
+ var L={th:pick(Object.keys(WD)),rnd:true,rd:9,items:IT,need:pick(NEEDS),time:90,sur:sur,guard:Math.random()<0.5?1:0,portal:pick([0,2,3]),slow:Math.random()<0.5,squeal:Math.random()<0.5?2:0,home:Math.random()<0.35,chaser:Math.random()<0.35?60:0,star:true,pu:true,rv:1,S:{}};
+ sur.forEach(function(q){L.S[q]=true});LV[RN]=L;
+}
+makeRandom();
+var doneSet={};try{doneSet=JSON.parse(localStorage.getItem('topo_done')||'{}')||{}}catch(_){doneSet={}}
+function saveDone(){try{localStorage.setItem('topo_done',JSON.stringify(doneSet))}catch(_){}}
+function firstUndone(){for(var i=0;i<NCAMP;i++)if(!doneSet[i])return i;return 0}
+
+var lvl=0,lives=3,score=0,time=0,mole=null,veg=[],need={},got={},carry={},run=false,last=0,seen={};
+var clock=0,inCone=false,expo=0,inv=0,invis=0,combo=0,comboT=0,gulp=0,shake=0,flash=0,alert=0,hid=false,stun=0,zgWas=false;
+var chaser=null,pu=[],puT=6,goldT=8,fl=[],pt=[],rv=[],sqs=[],tun=[],tunOut=true,slows=[],home=null;
+var spots=[{x:0,y:0},{x:0,y:0}],fm={s:'on',t:0,x:180,real:0};
+var hz=[],las=[],cams=[],discs=[],mov=[],waterY=1e9,trail=[],belts=[],tracks=[],torches=[],cocos=[],cocoT=1,ghosts=[],awns=[],face={x:0,y:0},tiltD=0;
+var hintT=0,hintOn=false,hcd={},remT=5,remI=0,legend=[];
+var windS=0,windI=0,flipOn=false,blackOn=false,magOn=false,noise=0,spd=0;
+var down=false,fx=0,fy=0,lx=0,ly=0,tx=0,ty=0,next='start';
+function rnd(a,b){return a+Math.random()*(b-a)}
+function hyp(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function em(k){var it=WD[LV[lvl].th].items;return k==='r'?'🤢':k==='z'?it[5]:it[TK.indexOf(k)]}
+function nz(){var q=0;veg.forEach(function(v){if(v.k!=='r')q++});return q}
+function cnt(n){var q=0;for(var i=0;i<=n;i++)if(LV[i].th===LV[n].th)q++;return q}
+function label(n){var w=WD[LV[n].th];return LV[n].rnd?'🎲 '+tr(w.n)+tr(' mezclado'):w.s+' '+tr(w.n)+' '+cnt(n)}
+function size(){
+ DPR=window.devicePixelRatio||1;W=wrap.clientWidth;H=wrap.clientHeight;
+ c.width=dkC.width=Math.round(W*DPR);c.height=dkC.height=Math.round(H*DPR);x.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',size);size();
+function legendOf(L,full){
+ var w=WD[L.th],a=[];
+ if(L.tut){a.push(tr(L.tut));if(!full)return a}
+ (L.sur||[]).forEach(function(k){a.push(st(w,k))});
+ if(L.boss)a.push(tr('👑 Cómete todo lo demás y entonces podrás con el premio gigante'));
+ if(L.portal)a.push(w.portal[0]+' '+tr(w.portal[1])+tr(': entras por uno y sales por otro'));
+ if(L.slow)a.push(w.slow[0]+' '+tr(w.slow[1])+tr(': ahí vas muy lento'));
+ if(L.squeal)a.push(w.sq[0]+tr(' No toques ')+tr(w.sq[1])+': '+tr(L.guard?'la luz irá a por ti':'pierdes 3 segundos'));
+ if(L.home)a.push(w.home[0]+tr(' Lo que comes no cuenta hasta llevarlo a ')+tr(w.home[1])+tr('. Dentro no te ven'));
+ if(!L.tut){
+  if(L.guard)a.push('🔦'+tr(' No te quedes en el círculo de luz de ')+tr(w.gn));
+  if(L.chaser)a.push(w.chaser[0]+tr(' Aléjate de ')+tr(w.chaser[1]));
+  if(L.rv)a.push(w.rival+tr(' Te quita la comida. Crece y cómetelo'));
+  if(L.pu)a.push(tr('🍄 Invisible unos segundos · ⏰ tiempo extra'));
+ }
+ if(L.star)a.push(tr('🌟 Estrella: 150 puntos y un corazón, dura poco'));
+ return a;
+}
+function info(n){
+ var L=LV[n],w=WD[L.th],h='';
+ if(!L.tut&&!seen[L.th])h+='<p><b>'+tr('Nuevo mundo: ')+w.s+' '+tr(w.n)+'</b><br>'+tr(w.desc)+'</p>';
+ if(L.rnd)h+='<p><b>'+tr('Mezcla al azar')+'</b>'+tr(' con el aspecto de ')+w.s+' '+tr(w.n)+'.</p>';
+ if(L.mix)h+='<p><b>'+tr('¡Mezcla!')+'</b>'+tr(' Hoy se cuela algo de ')+WD[L.mix].s+' '+tr(WD[L.mix].n)+'.</p>';
+ var a=legendOf(L,false);
+ if(L.tut)return h+'<p>'+a[0]+'</p>';
+ return h+'<ul>'+a.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>';
+}
+function path(i,L){
+ return {x:W/2+(W/2-45)*Math.sin(clock*L.guard*0.9+i*2.1),y:(TOP+H)/2+((H-TOP)/2-55)*Math.sin(clock*L.guard*0.63+1.1+i*1.7)};
+}
+function setup(){
+ var L=LV[lvl],w=WD[L.th],S=L.S,n,fh;size();fh=H-TOP;
+ home=L.home?{x:W/2,y:S.waves?TOP+46:H-42}:null;
+ mole={x:W/2,y:S.waves?TOP+115:L.home?H-110:H-70,r:18,vx:0,vy:0};tx=mole.x;ty=mole.y;face={x:0,y:0};
+ tun=!L.portal?[]:[{x:46,y:TOP+64},{x:W-46,y:H-96}].concat(L.portal>2?[{x:W-46,y:TOP+64}]:[]);tunOut=true;
+ slows=L.slow?[{x:W*0.5,y:TOP+fh*0.22,ph:0},{x:W*0.76,y:TOP+fh*0.72,ph:4}]:[];
+ slows.forEach(function(s){s.perm=w.slow[3];s.r=s.perm?44:58;s.on=s.perm});
+ veg=[];need=L.need;got={};carry={};time=L.time;clock=rnd(0,6);
+ if(L.boss)veg.push({k:'z',r:40,x:W/2,y:TOP+fh*0.42,vx:0,vy:0});
+ Object.keys(L.items).forEach(function(k){for(var i=0;i<L.items[k];i++)place(k)});
+ if(S.rotten)for(n=0;n<5;n++)place('r');
+ chaser=L.chaser?{x:30,y:TOP+40,wx:W/2,wy:H/2,stun:0,sp:S.ice?Math.min(L.chaser,52):L.chaser}:null;
+ rv=[];for(n=0;n<(L.rv||0);n++)rv.push({x:n%2?W+20:-20,y:rnd(TOP+40,H-40),dead:0,tg:null,m:0});
+ sqs=[];for(n=0;n<(L.squeal||0);n++)sqs.push({x:rnd(50,W-50),y:rnd(TOP+70,H-160),wx:W/2,wy:H/2,cd:0});
+ fm={s:'on',t:rnd(9,13),x:W/2,real:0};
+ if(L.guard){spots[0]=path(0,L);spots[1]=path(1,L)}
+ hz=S.burn?[{x:W*0.25,y:TOP+fh*0.32,ph:0,s:0},{x:W*0.7,y:TOP+fh*0.5,ph:2.3,s:0},{x:W*0.33,y:TOP+fh*0.76,ph:4.6,s:0}]:[];
+ las=S.lasers?[{x1:0,x2:W*0.65,y:TOP+fh*0.3,ph:0,s:0},{x1:W*0.35,x2:W,y:TOP+fh*0.56,ph:2,s:0},{x1:0,x2:W*0.55,y:TOP+fh*0.8,ph:4,s:0}]:[];
+ cams=S.cams?[{x:16,y:TOP+16,a0:0.78,ph:0,a:0.78},{x:W-16,y:H-16,a0:-2.36,ph:2,a:-2.36}]:[];
+ discs=[];if(S.disco)for(n=0;n<(L.rd>1?3:2);n++)discs.push({x:W/2,y:TOP+60,i:n,col:['255,80,160','80,200,255','255,210,60'][n]});
+ if(S.follow)discs.push({x:W/2,y:TOP+60,i:0,col:'255,255,255',hm:true});
+ mov=[];
+ if(S.carts)for(n=0;n<3;n++)mov.push({x:rnd(0,W),y:TOP+fh*(0.25+0.25*n),vx:n%2?-85:85,vy:0,e:sk(w,'carts').e,cd:0});
+ if(S.cars)for(n=0;n<3;n++){var ca=rnd(0,6.28);mov.push({x:rnd(40,W-40),y:rnd(TOP+60,H-170),vx:Math.cos(ca)*105,vy:Math.sin(ca)*105,e:sk(w,'cars').e,cd:0,b:true})}
+ if(S.crowd)for(n=0;n<5;n++){var wa=rnd(0,6.28);mov.push({x:rnd(40,W-40),y:rnd(TOP+60,H-170),vx:Math.cos(wa)*58,vy:Math.sin(wa)*58,e:'🚶',cd:0,b:true,st:true})}
+ belts=S.belt?[{y:TOP+fh*0.38,dir:1},{y:TOP+fh*0.66,dir:-1}]:[];
+ tracks=S.trains?[{y:TOP+fh*0.35,ph:0,s:0,hx:0},{y:TOP+fh*0.68,ph:3.5,s:0,hx:0}]:[];
+ torches=S.dark?[{x:W*0.2,y:TOP+fh*0.25},{x:W*0.8,y:TOP+fh*0.5},{x:W*0.3,y:TOP+fh*0.8}]:[];
+ cocos=[];cocoT=2;
+ ghosts=S.ghosts?[{x:30,y:TOP+40,mv:false},{x:W-30,y:TOP+fh*0.45,mv:false}]:[];
+ if(S.bees)ghosts.push({x:W-30,y:TOP+40,mv:false,bee:true},{x:30,y:TOP+fh*0.5,mv:false,bee:true});
+ windS=0;flipOn=false;blackOn=false;magOn=false;noise=0;
+ awns=S.awn?[{x:W*0.2,y:TOP+fh*0.45,t:0},{x:W*0.8,y:TOP+fh*0.7,t:0}]:[];
+ waterY=1e9;trail=[];tiltD=0;zgWas=false;stun=0;
+ pu=[];puT=rnd(5,8);goldT=rnd(6,9);fl=[];pt=[];expo=0;inv=1.5;invis=0;combo=0;comboT=0;flash=0;shake=0;alert=0;hid=false;
+ legend=legendOf(L,true);hcd={};remT=4;remI=0;hintOn=false;hintE.style.display='none';
+ seen[L.th]=true;hud();
+}
+function place(k){
+ var p={k:k,r:TR[k],x:0,y:0,vx:rnd(-28,28),vy:rnd(-28,28)},fixed=home?tun.concat([home]):tun;
+ for(var n=0;n<90;n++){
+  p.x=rnd(p.r+10,W-p.r-10);p.y=rnd(TOP+p.r+14,H-p.r-12);
+  var ok=!mole||hyp(p,mole)>55;
+  for(var j=0;j<veg.length&&ok;j++)if(hyp(p,veg[j])<p.r+veg[j].r+6)ok=false;
+  for(j=0;j<fixed.length&&ok;j++)if(hyp(p,fixed[j])<p.r+34)ok=false;
+  if(ok)break;
+ }
+ veg.push(p);
+}
+function ensure(){
+ Object.keys(need).forEach(function(k){
+  if(k==='z')return;
+  var rem=need[k]-(got[k]||0)-(carry[k]||0),q=veg.filter(function(v){return v.k===k}).length;
+  for(;q<rem;q++)place(k);
+ });
+}
+function hud(){
+ lvE.textContent=label(lvl);
+ hpE.textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(3-Math.max(0,lives));
+ tmE.textContent=Math.ceil(Math.max(0,time))+' s';
+ scE.textContent='⭐ '+score;
+ listE.innerHTML='';
+ Object.keys(need).forEach(function(k){
+  var g=Math.min(got[k]||0,need[k]),cr=carry[k]||0,s=document.createElement('span');
+  s.className='it'+(g>=need[k]?' ok':'');s.textContent=em(k)+' '+g+'/'+need[k]+(cr?' +'+cr:'');listE.appendChild(s);
+ });
+}
+function done(){return Object.keys(need).every(function(k){return (got[k]||0)>=need[k]})}
+function show(title,html,btn,nx){
+ vidTok++;run=false;oh.textContent=tr(title);ob.innerHTML=html;go.textContent=tr(btn);menu.textContent=tr('Niveles de este mundo');mm.textContent=tr('Menú principal');next=nx;
+ go.style.display=nx==='none'?'none':'block';menu.style.display=LV[lvl].rnd?'none':'block';
+ hintE.style.display='none';hintOn=false;ov.style.display='flex';
+}
+var homeE=$('home');
+function pickLevel(n){lvl=n;lives=3;score=0;var h=info(n);setup();homeE.style.display='none';show(label(n),h,'Empezar','go')}
+function worldLevels(id){var a=[];for(var n=0;n<NCAMP;n++)if(LV[n].th===id)a.push(n);return a}
+function strip(w){return w.guard+' '+w.items[0]+w.items[2]+w.items[4]+' '+w.rival}
+function openHome(){vidTok++;run=false;ov.style.display='none';hintE.style.display='none';homeE.style.display='block';homeE.innerHTML='';homeE.scrollTop=0}
+function mainMenu(){
+ openHome();
+ var hh=mkEl('div','hh');hh.appendChild(mkEl('h1','','Molegulp'));
+ var bx=mkEl('div','hx');
+ var hb=mkEl('button','hb','❓ '+tr('Ayuda'));hb.addEventListener('click',help);bx.appendChild(hb);
+ var lb=mkEl('button','hb',lang==='es'?'🌐 ES':'🌐 EN');
+ lb.addEventListener('click',function(){lang=lang==='es'?'en':'es';try{localStorage.setItem('topo_lang',lang)}catch(_){}mainMenu()});bx.appendChild(lb);
+ hh.appendChild(bx);homeE.appendChild(hh);
+ var ids=['garden'].concat(ORDER);
+ homeE.appendChild(mkEl('p','hs',tr('Elige un mundo')+' · '+ids.length+' · '+NCAMP+' '+tr('niveles')));
+ var rb=mkEl('button','rb','🎲 '+tr('Mezcla al azar de mundos'));rb.addEventListener('click',function(){makeRandom();pickLevel(RN)});homeE.appendChild(rb);
+ var g=mkEl('div','wg');homeE.appendChild(g);
+ ids.forEach(function(id){
+  var w=WD[id],lv=worldLevels(id),dn=lv.filter(function(n){return doneSet[n]}).length;
+  var b=mkEl('button','wc');b.style.background=w.bg;
+  var top=mkEl('div','top');top.style.background=w.wall;b.appendChild(top);
+  b.appendChild(mkEl('div','em',w.s));b.appendChild(mkEl('div','its',strip(w)));
+  b.appendChild(mkEl('div','nm',tr(w.n)));b.appendChild(mkEl('div','pg',(dn===lv.length?'✅ ':'')+dn+' / '+lv.length));
+  b.addEventListener('click',function(){openWorld(id)});g.appendChild(b);
+ });
+}
+function openWorld(id){
+ var w=WD[id];openHome();
+ var bk=mkEl('button','hb','← '+tr('Mundos'));bk.addEventListener('click',mainMenu);homeE.appendChild(bk);
+ var bn=mkEl('div','bn');bn.style.background=w.bg;bn.style.borderTop='18px solid '+w.wall;
+ bn.appendChild(mkEl('div','em',w.s));bn.appendChild(mkEl('div','its',strip(w)));bn.appendChild(mkEl('div','nm',tr(w.n)));homeE.appendChild(bn);
+ homeE.appendChild(mkEl('p','hs',tr(w.desc)));
+ var g=mkEl('div','lg');homeE.appendChild(g);
+ worldLevels(id).forEach(function(n){
+  var L=LV[n],b=mkEl('button','lb'+(doneSet[n]?' dn':''));
+  b.appendChild(mkEl('div','ln',''+cnt(n)));
+  b.appendChild(mkEl('div','lt',L.boss?'👑 '+tr('Jefe'):L.mix?'🔀 '+WD[L.mix].s:L.tut?'🎓':(L.sur||[]).map(function(k){return sk(w,k).e}).join('')));
+  b.addEventListener('click',function(){pickLevel(n)});g.appendChild(b);
+ });
+}
+var VW=300,VH=200,vidTok=0;
+function vd(g,px,py,r,col){g.fillStyle=col;g.beginPath();g.arc(px,py,r,0,7);g.fill()}
+function vmole(g,px,py,r){
+ vd(g,px,py,r+3,'#5b3a1c');vd(g,px,py,r,'#1c120a');var q=r/18;vd(g,px,py+2*q,9*q,'#6b6258');
+ g.fillStyle='#fff';g.beginPath();g.arc(px-4*q,py-q,2.2*q,0,7);g.arc(px+4*q,py-q,2.2*q,0,7);g.fill();
+ g.fillStyle='#111';g.beginPath();g.arc(px-4*q,py-q,q,0,7);g.arc(px+4*q,py-q,q,0,7);g.fill();vd(g,px,py+4*q,2.4*q,'#f29bb0');
+}
+function vt(g,e,px,py,sz){g.font=sz+'px serif';g.fillText(e,px,py)}
+function vl(g,t,px,py,col){g.font='700 14px system-ui,sans-serif';g.lineWidth=4;g.strokeStyle='rgba(20,30,15,.8)';g.strokeText(t,px,py);g.fillStyle=col||'#fff';g.fillText(t,px,py)}
+function vpill(g,t,ok){g.font='700 14px system-ui,sans-serif';var wd=g.measureText(t).width+20;g.fillStyle=ok?'#c9e8b4':'#1f3d1c';g.fillRect(8,8,wd,24);g.fillStyle=ok?'#1f3d1c':'#fff';g.textAlign='left';g.fillText(t,18,21);g.textAlign='center'}
+function vring(g,px,py,r,col){g.setLineDash([4,4]);g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.arc(px,py,r,0,7);g.stroke();g.setLineDash([])}
+function sg(t,a,b){return cl((t-a)/(b-a),0,1)}
+function al(pts,u){u=cl(u,0,1)*(pts.length-1);var i=Math.min(pts.length-2,Math.floor(u)),f=u-i;return {x:pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y:pts[i][1]+(pts[i+1][1]-pts[i][1])*f}}
+function fl2(g,txt,px,py,t,t0){if(t>t0&&t<t0+1)vl(g,txt,px,py-18-(t-t0)*16,'#fff3a6')}
+var SC=[
+ {len:6,c:function(){return tr('Desliza el dedo por cualquier parte: el topo se mueve igual que tu dedo, sin tener que tocarlo.')},d:function(g,t){
+  var f=al([[210,160],[255,95],[195,70],[165,140],[210,160]],t/6);vmole(g,f.x-120,f.y-10,16);
+  g.setLineDash([3,5]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.moveTo(210,160);g.lineTo(255,95);g.lineTo(195,70);g.lineTo(165,140);g.closePath();g.stroke();g.setLineDash([]);
+  vt(g,'👆',f.x,f.y+14,34)}},
+ {len:6,c:function(){return tr('Pasa por encima de lo que pide la lista de arriba para comértelo.')},d:function(g,t,w){
+  var m=al([[40,70],[95,150],[215,85],[250,150]],t/6),n=(t>2?1:0)+(t>4?1:0);
+  if(t<=2)vt(g,w.items[0],95,150,24);if(t<=4)vt(g,w.items[0],215,85,24);
+  vmole(g,m.x,m.y,16+n*2);fl2(g,'+20',95,150,t,2);fl2(g,'+40  x2',215,85,t,4);vpill(g,w.items[0]+' '+n+'/2'+(n===2?' ✓':''),n===2)}},
+ {len:6.4,c:function(){return tr('Círculo de puntos = aún es grande. Come cosas pequeñas, crece y vuelve a por ello.')},d:function(g,t,w){
+  var m=al([[40,105],[205,105],[60,55],[115,160],[165,60],[240,105]],sg(t,0,5.5)),n=(t>2.2?1:0)+(t>3.3?1:0)+(t>4.4?1:0),r=14+n*4;
+  if(t<=2.2)vt(g,w.items[0],60,55,22);if(t<=3.3)vt(g,w.items[0],115,160,22);if(t<=4.4)vt(g,w.items[0],165,60,22);
+  if(t<5.5){g.globalAlpha=n<3?0.6:1;vt(g,w.items[4],240,107,44);g.globalAlpha=1;if(n<3)vring(g,240,105,26,w.ring)}
+  vmole(g,m.x,m.y,t>=5.5?30:r);if(t>0.9&&t<2)vl(g,tr('Aún es grande'),215,62,'#ffd7d4');fl2(g,'+20',240,95,t,5.5)}},
+ {len:7,c:function(){return tr('No te quedes en el círculo de luz: si el aro rojo se llena, pierdes un corazón. Espera fuera a que pase.')},d:function(g,t,w,st,dt){
+  var lx=150+105*Math.sin(t*1.5),bad=t<3.6,m=bad?{x:150,y:100}:al([[150,100],[150,172]],sg(t,3.6,4.2)),inn=Math.hypot(m.x-lx,m.y-100)<46;
+  st.e=inn?(st.e||0)+dt:Math.max(0,(st.e||0)-dt*1.5);if(st.e>0.7){st.e=0;st.h=t}
+  vd(g,lx,100,46,inn?'rgba(255,90,60,.5)':'rgba(255,240,150,.55)');vt(g,w.guard,150,20,28);vmole(g,m.x,m.y,16);
+  if(st.e>0){g.strokeStyle='#e0322b';g.lineWidth=4;g.beginPath();g.arc(m.x,m.y,25,-1.57,-1.57+Math.min(1,st.e/0.7)*6.283);g.stroke()}
+  if(st.h&&t-st.h<0.9)vt(g,'💔',m.x,m.y-34,26);
+  vl(g,bad?'✖ '+tr('Así no'):'✔ '+tr('Así sí'),60,185,bad?'#ffd7d4':'#c9e8b4')}},
+ {len:6,c:function(w){return w.portal[0]+' '+tr(w.portal[1])+tr(': entras por uno y sales por otro. Perfecto para escapar de quien te persigue.')},d:function(g,t,w){
+  [[50,60],[250,160]].forEach(function(q){vd(g,q[0],q[1],21,'#6e4520');vd(g,q[0],q[1],16,'#120b05');vt(g,w.portal[0],q[0],q[1]+1,18)});
+  var m=t<2.2?al([[160,160],[50,60]],t/2.2):al([[250,160],[195,110]],sg(t,2.2,3.6)),c=al([[280,40],[170,150],[82,84]],sg(t,0,2.9));
+  vmole(g,m.x,m.y,16);vt(g,w.chaser[0],c.x,c.y,28);if(t>3)vt(g,'❓',c.x+18,c.y-20,20);else vt(g,'❗',c.x+16,c.y-18,16);fl2(g,tr('¡Zas!'),250,150,t,2.2)}},
+ {len:6.5,c:function(w){return w.rival+tr(' te quita la comida. Cuando hayas crecido, cómetelo: vale 50 puntos.')},d:function(g,t,w){
+  var rv=al([[285,35],[210,150]],sg(t,0,1.6)),m=al([[30,110],[55,55],[95,150],[45,175],[205,148]],sg(t,0,5.2)),n=(t>1.3?1:0)+(t>2.6?1:0)+(t>3.9?1:0);
+  if(t<=1.3)vt(g,w.items[0],55,55,22);if(t<=2.6)vt(g,w.items[1],95,150,24);if(t<=3.9)vt(g,w.items[0],45,175,22);
+  if(t<2.3)vt(g,w.items[2],222,160,26);fl2(g,tr('ñam'),215,140,t,1.7);
+  if(t<5.2){vt(g,w.rival,rv.x,rv.y,28);if(n<3)vring(g,rv.x,rv.y,20,w.ring)}
+  vmole(g,m.x,m.y,14+n*4);fl2(g,'+50 '+w.rival,205,140,t,5.2)}},
+ {len:6.5,c:function(w){return tr('En algunos niveles lo que comes va a la mochila y no cuenta hasta llevarlo a ')+tr(w.home[1])+'.'},d:function(g,t,w){
+  vd(g,250,165,28,'rgba(90,60,30,.75)');vt(g,w.home[0],250,165,32);
+  var m=al([[30,150],[75,60],[145,115],[250,165]],sg(t,0,5)),n=(t>1.67?1:0)+(t>3.33?1:0),safe=t>=5;
+  if(t<=1.67)vt(g,w.items[1],75,60,24);if(t<=3.33)vt(g,w.items[1],145,115,24);
+  g.globalAlpha=safe?0.45:1;vmole(g,m.x,m.y,16+n*2);g.globalAlpha=1;
+  if(n&&!safe)vl(g,'🎒 '+n,m.x,m.y-30);fl2(g,tr('¡A salvo!'),250,140,t,5);
+  vpill(g,w.items[1]+' '+(safe?2:0)+'/2'+(safe?' ✓':n?' +'+n:''),safe)}},
+ {len:6,c:function(){return tr('Las trampas avisan: naranja es aviso, rojo es peligro. Sal en cuanto veas el naranja.')},d:function(g,t,w){
+  var s=t<1.8?0:t<3.4?1:2,m=al([[150,100],[60,170]],sg(t,2.3,3.2));
+  vd(g,150,100,46,'#3a3a3a');g.strokeStyle=s===2?'#ff3b1f':s===1?'#ff9a2e':'#777';g.lineWidth=s?7:3;g.beginPath();g.arc(150,100,34,0,7);g.stroke();
+  if(s===2){vd(g,150,100,46,'rgba(255,80,30,.55)');vt(g,sk(w,'burn').e,150,100,38)}
+  vmole(g,m.x,m.y,16);if(s===1)vl(g,'⚠ '+tr('aviso'),150,32,'#ffb04a');if(s===2)vl(g,tr('peligro'),150,32,'#ffd7d4')}},
+ {len:5.5,c:function(){return tr('Come varias cosas seguidas para hacer combo: cada una vale más que la anterior.')},d:function(g,t,w){
+  var mx=30+240*sg(t,0.8,3.2),n=(mx>90?1:0)+(mx>150?1:0)+(mx>210?1:0);
+  if(mx<=90)vt(g,w.items[0],90,105,24);if(mx<=150)vt(g,w.items[1],150,105,24);if(mx<=210)vt(g,w.items[2],210,105,26);
+  vmole(g,mx,105,16+n*2);fl2(g,'+10',90,95,t,1.4);fl2(g,'+20  x2',150,95,t,2);fl2(g,'+30  x3',210,95,t,2.6);
+  if(n>1&&t<4.6)vl(g,'🔥 x'+n,mx,140,'#fff3a6')}}
+];
+function player(parent,w){
+ var cv=mkEl('canvas','vid');cv.width=VW*2;cv.height=VH*2;var g=cv.getContext('2d');
+ var cap=mkEl('p','vcap'),bar=mkEl('div','vbar'),pv=mkEl('button','vb','◀'),nx=mkEl('button','vb','▶'),ct=mkEl('span','vct');
+ bar.appendChild(pv);bar.appendChild(ct);bar.appendChild(nx);parent.appendChild(cv);parent.appendChild(cap);parent.appendChild(bar);
+ var i=0,t=0,lt=performance.now(),st={},tok=++vidTok;
+ function setI(n){i=(n+SC.length)%SC.length;t=0;st={};cap.textContent=SC[i].c(w);ct.textContent=(i+1)+' / '+SC.length}
+ pv.addEventListener('click',function(){setI(i-1)});nx.addEventListener('click',function(){setI(i+1)});
+ function loop(now){
+  if(tok!==vidTok)return;
+  var dt=Math.min(0.05,(now-lt)/1000);lt=now;t+=dt;if(t>SC[i].len+1)setI(i+1);
+  g.setTransform(2,0,0,2,0,0);g.globalAlpha=1;g.fillStyle=w.bg;g.fillRect(0,0,VW,VH);g.fillStyle=w.st;for(var y=30;y<VH;y+=50)g.fillRect(0,y,VW,20);
+  g.textAlign='center';g.textBaseline='middle';SC[i].d(g,Math.min(t,SC[i].len),w,st,dt);
+  requestAnimationFrame(loop);
+ }
+ setI(0);requestAnimationFrame(loop);
+ return {next:function(){setI(i+1)},idx:function(){return i},cap:function(){return cap.textContent}};
+}
+var HELP=['👆 Desliza el dedo por cualquier parte de la pantalla: el topo se mueve en esa dirección.','📋 Cómete lo que pide la lista de arriba antes de que se acabe el tiempo.','⭕ Lo que tiene un círculo de puntos es demasiado grande: come otras cosas para crecer.','🔦 Evita la luz de los vigilantes y todo lo que te persiga. Tienes 3 corazones.','🔥 Come seguido para hacer combo y ganar más puntos.','💬 Cada mundo tiene sus propias sorpresas. Antes de cada nivel verás qué hay, y durante la partida aparecen pistas abajo.','🔀 Los niveles con este símbolo mezclan dos mundos. 👑 es el jefe del mundo.'];
+function help(){
+ openHome();
+ var bk=mkEl('button','hb','← '+tr('Mundos'));bk.addEventListener('click',mainMenu);homeE.appendChild(bk);
+ var h0=mkEl('h1','',tr('Ejemplos animados'));h0.style.fontSize='22px';h0.style.margin='14px 0 0';homeE.appendChild(h0);
+ window.__pl=player(homeE,WD.garden);
+ var h=mkEl('h1','',tr('Cómo se juega'));h.style.fontSize='22px';h.style.margin='14px 0 4px';homeE.appendChild(h);
+ HELP.forEach(function(t){homeE.appendChild(mkEl('p','hs',tr(t)))});
+}
+window.__i18n=function(){
+ var miss=[],chk=function(q){if(q&&!Object.prototype.hasOwnProperty.call(EN,q)&&miss.indexOf(q)<0)miss.push(q)};
+ Object.keys(WD).forEach(function(id){var w=WD[id];[w.n,w.gn,w.desc,w.chaser[1],w.portal[1],w.slow[1],w.sq[1],w.home[1]].forEach(chk);Object.keys(w.sk).forEach(function(k){chk(w.sk[k].t);chk(w.sk[k].sh)})});
+ Object.keys(SUR).forEach(function(k){chk(SUR[k].t);chk(SUR[k].sh)});LV.forEach(function(L){chk(L.tut)});HELP.forEach(chk);return miss;
+};
+window.__lang=function(l){lang=l};
+function begin(){vidTok++;setup();homeE.style.display='none';ov.style.display='none';run=true;last=performance.now()}
+window.__lv=function(n){lvl=n;lives=3;score=0;begin()};
+var mm=$('mm'),mb=$('mb');
+mm.addEventListener('click',function(){mainMenu()});
+mb.addEventListener('click',function(){
+ if(!run)return;
+ show('Pausa','','Continuar','resume');
+ var g=mkEl('div','col'),b=mkEl('button','',tr('Reiniciar nivel'));
+ b.addEventListener('click',function(){lives=3;score=0;begin()});g.appendChild(b);ob.appendChild(g);
+});
+$('bh').addEventListener('click',function(){mainMenu()});
+$('bq').addEventListener('click',function(){
+ if(!run)return;
+ var L=LV[lvl],h='<p><b>'+tr('En este nivel')+'</b></p><ul>'+legendOf(L,true).map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><p><b>'+tr('Cómo se juega')+'</b></p><ul>'+HELP.map(function(t){return '<li>'+tr(t)+'</li>'}).join('')+'</ul>';
+ show('Ayuda','','Continuar','resume');
+ var box=mkEl('div','');ob.appendChild(box);window.__pl=player(box,WD[L.th]);
+ var rest=mkEl('div','');rest.innerHTML=h;ob.appendChild(rest);
+});
+go.addEventListener('click',function(){
+ if(next==='resume'){vidTok++;ov.style.display='none';run=true;last=performance.now();return}
+ if(next==='start'){lvl=firstUndone();lives=3;score=0}
+ if(next==='restart'){lvl=0;lives=3;score=0}
+ if(next==='random'){makeRandom();pickLevel(RN);return}
+ if(next==='nextlvl'){lvl++}
+ if(next==='retry'){lives=3;score=0}
+ begin();
+});
+menu.addEventListener('click',function(){if(LV[lvl].rnd)mainMenu();else openWorld(LV[lvl].th)});
+function pos(e){var b=c.getBoundingClientRect();fx=e.clientX-b.left;fy=e.clientY-b.top}
+c.addEventListener('pointerdown',function(e){down=true;pos(e);lx=fx;ly=fy;try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+c.addEventListener('pointermove',function(e){
+ if(down){
+  pos(e);
+  var sg=flipOn?-1.35:1.35;
+  if(run&&stun<=0){tx=cl(tx+(fx-lx)*sg,0,W);ty=cl(ty+(fy-ly)*sg,TOP,H)}
+  lx=fx;ly=fy;
+ }
+ e.preventDefault();
+});
+function up(){down=false}
+c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+document.addEventListener('touchmove',function(e){if(ov.style.display==='none'&&homeE.style.display==='none')e.preventDefault()},{passive:false});
+function say(t,px,py,col){fl.push({t:tr(t),x:cl(px,70,W-70),y:py,life:1.1,col:col||'#fff'})}
+function puff(px,py,n,col){for(var i=0;i<n;i++){var a=rnd(0,6.28),v=rnd(40,130);pt.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(0.3,0.6),col:col})}}
+function showHint(t){hintE.textContent=tr(t);hintE.style.display='block';hintT=3.6;hintOn=true;remT=9}
+function hint(key,t){if(hintOn||hcd[key]>0)return;hcd[key]=18;showHint(t)}
+function bust(why){
+ why=tr(why);lives--;flash=0.6;shake=0.4;inv=2;expo=0;combo=0;comboT=0;alert=0;
+ var lost=Object.keys(carry).length>0;carry={};ensure();
+ say(lost?why+tr(' Pierdes el botín'):why,mole.x,mole.y-mole.r-14,'#ffd7d4');puff(mole.x,mole.y,14,'#e0322b');hud();
+ if(lives<=0)show('Te han pillado','<p class="c">'+tr('Te has quedado sin corazones.')+'</p>'+info(lvl),'Reintentar','retry');
+}
+function step(now){
+ var dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(run)update(dt);
+ draw();requestAnimationFrame(step);
+}
+function wander(a,sp,dt){
+ var d=Math.hypot(a.wx-a.x,a.wy-a.y);
+ if(d<8){a.wx=rnd(30,W-30);a.wy=rnd(TOP+30,H-30)}
+ else{a.x+=(a.wx-a.x)/d*sp*dt;a.y+=(a.wy-a.y)/d*sp*dt}
+}
+function update(dt){
+ var L=LV[lvl],w=WD[L.th],S=L.S,i,j,key;
+ time-=dt;clock+=dt;
+ if(flash>0)flash-=dt;if(shake>0)shake-=dt;if(inv>0)inv-=dt;if(invis>0)invis-=dt;if(gulp>0)gulp-=dt;if(alert>0)alert-=dt;
+ if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
+ for(key in hcd)hcd[key]-=dt;
+ if(hintOn){hintT-=dt;if(hintT<=0){hintOn=false;hintE.style.display='none'}}
+ else{remT-=dt;if(remT<=0&&legend.length){showHint(legend[remI++%legend.length])}}
+
+ var slow=false,px0=mole.x,py0=mole.y,drift=0;
+ slows.forEach(function(s){
+  s.on=s.perm||((clock+s.ph)%8)<4;
+  var d=hyp(s,mole);if(d<s.r+35)hint('slow',w.slow[0]+' '+tr(w.slow[1])+tr(': ahí vas muy lento'));
+  if(s.on&&d<s.r)slow=true;
+ });
+ if(S.waves){
+  waterY=H-(H-TOP)*(0.05+0.4*(0.5+0.5*Math.sin(clock*0.45)));
+  if(mole.y>waterY){slow=true;hint('waves','🌊 En el agua vas lento y no puedes comer: espera a que baje')}
+ }
+ var zg=!!S.zerog&&(clock%12)>8;
+ if(zg&&!zgWas){say('¡Sin gravedad!',W/2,TOP+34,'#d9c8ff');hint('zerog','🛰️ Sin gravedad todo flota y te cuesta frenar. Dura unos segundos')}
+ zgWas=zg;
+ tiltD=S.tilt?60*Math.sin(clock*0.7):0;drift=tiltD;
+ var dY=0;
+ if(S.wind){
+  var wt=clock%9;windI=Math.floor(clock/9)%4;var wv=[[1,0],[0,1],[-1,0],[0,-1]][windI];windS=wt<5?0:wt<6?1:2;
+  if(windS===1)hint('wind','💨 ¡Viene una racha de viento! Mira la flecha');
+  if(windS===2){drift+=wv[0]*85;dY+=wv[1]*85}
+ }
+ if(S.pull){
+  magOn=(clock%9)>5.5;var mg={x:W/2,y:TOP+(H-TOP)*0.5},gd0=hyp(mg,mole);
+  if((clock%9)>4.6)hint('pull','🧲 El imán se enciende: aléjate del centro');
+  if(magOn&&gd0>1){
+   drift+=(mg.x-mole.x)/gd0*75;dY+=(mg.y-mole.y)/gd0*75;
+   if(gd0<24&&stun<=0&&inv<=0){stun=1;time-=3;inv=2.2;say('¡Pegado! -3 s',mole.x,mole.y-mole.r-12,'#ffd7d4')}
+  }
+ }
+ flipOn=!!S.flip&&(clock%12)>8;
+ if(S.flip&&(clock%12)>7)hint('flip','🙃 Controles al revés unos segundos: mueve el dedo al contrario');
+ blackOn=!!S.blackout&&(clock%10)>6;
+ if(S.blackout&&(clock%10)>5)hint('blackout','💡 Se apagan las luces: solo verás cerca de ti');
+ if(Math.abs(tiltD)>50)hint('tilt','⚓ El barco se inclina: empuja en contra para no rodar');
+ belts.forEach(function(b){if(Math.abs(mole.y-b.y)<28){drift+=b.dir*65;hint('belt','➡️ La cinta te arrastra: crúzala rápido')}});
+ if(S.ice)hint('ice','❄️ Sobre hielo resbalas: frena antes de llegar');
+ if(S.dark)hint('dark','🕯️ Solo ves cerca de ti y de las antorchas');
+ if(stun>0){stun-=dt;tx=mole.x;ty=mole.y;mole.vx=0;mole.vy=0}
+ else{
+  if(drift){mole.x+=drift*dt;tx=cl(tx+drift*dt,0,W)}
+  if(dY){mole.y+=dY*dt;ty=cl(ty+dY*dt,TOP,H)}
+  if(S.ice||zg){
+   mole.vx+=(tx-mole.x)*16*dt;mole.vy+=(ty-mole.y)*16*dt;
+   var fr=Math.max(0,1-3*dt);mole.vx*=fr;mole.vy*=fr;
+   mole.x+=mole.vx*dt;mole.y+=mole.vy*dt;
+   if(S.ice&&Math.random()<dt*8)trail.push({x:mole.x,y:mole.y,t:4});
+  }else{
+   var k=Math.min(1,dt*(slow?1.5:9));mole.x+=(tx-mole.x)*k;mole.y+=(ty-mole.y)*k;mole.vx=0;mole.vy=0;
+  }
+  if(slow){tx+=(mole.x-tx)*Math.min(1,dt*2);ty+=(mole.y-ty)*Math.min(1,dt*2)}
+ }
+ mole.x=cl(mole.x,mole.r,W-mole.r);mole.y=cl(mole.y,TOP+mole.r,H-mole.r);
+ var ownX=stun>0?0:mole.x-px0-drift*dt,ownY=stun>0?0:mole.y-py0-dY*dt;
+ if(Math.hypot(ownX,ownY)>0.4){face.x=ownX;face.y=ownY}
+ spd=Math.hypot(ownX,ownY)/dt;
+ if(S.quiet){
+  hint('quiet',st(w,'quiet'));
+  if(spd>260)noise+=dt*1.8;else noise=Math.max(0,noise-dt);
+  if(noise>=1&&inv<=0){noise=0;bust('¡Shhh! Te han oído');if(!run)return}
+ }
+ for(i=trail.length-1;i>=0;i--){trail[i].t-=dt;if(trail[i].t<=0)trail.splice(i,1)}
+ if(tiltD||zg)veg.forEach(function(p){
+  if(p.k==='z')return;
+  if(tiltD)p.x=cl(p.x+tiltD*0.5*dt,p.r+4,W-p.r-4);
+  if(zg){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<p.r+4||p.x>W-p.r-4)p.vx=-p.vx;if(p.y<TOP+p.r+4||p.y>H-p.r-4)p.vy=-p.vy;p.x=cl(p.x,p.r+4,W-p.r-4);p.y=cl(p.y,TOP+p.r+4,H-p.r-4)}
+ });
+
+ if(tun.length){
+  var near=-1,away=true;
+  for(i=0;i<tun.length;i++){var td=hyp(mole,tun[i]);if(td<16)near=i;if(td<34)away=false;if(td<85)hint('portal',w.portal[0]+' '+tr(w.portal[1])+tr(': entra y sales por otro'))}
+  if(!tunOut&&away)tunOut=true;
+  if(tunOut&&near>=0){
+   var b=tun[(near+1)%tun.length];puff(mole.x,mole.y,8,'#3b2a1a');
+   mole.x=b.x;mole.y=b.y;tx=b.x;ty=b.y;mole.vx=0;mole.vy=0;tunOut=false;puff(b.x,b.y,8,'#3b2a1a');say('¡Zas!',b.x,b.y-24,'#fff');
+  }
+ }
+ for(i=veg.length-1;i>=0;i--){
+  var p=veg[i],boss=p.k==='z',pd=hyp(p,mole);
+  if(p.k==='r'){
+   if(pd<p.r+mole.r+22)hint('rotten',st(w,'rotten'));
+   if(pd<mole.r&&mole.y<=waterY){veg.splice(i,1);mole.r=Math.max(15,mole.r-3);time-=3;combo=0;say('¡Puaj! -3 s',p.x,p.y-10,'#c9e8b4');puff(p.x,p.y,8,'#6a9a3a')}
+   continue;
+  }
+  var fits=boss?nz()===1:p.r<mole.r*0.95,reach=boss?26:mole.r-p.r*0.35;
+  if(!fits&&pd<p.r+mole.r+14){
+   if(boss)hint('boss','👑 Primero cómete todo lo demás');
+   else if(need[p.k])hint('big','El círculo de puntos indica que aún es grande: come otras cosas para crecer');
+  }
+  if(fits&&mole.y<=waterY&&pd<reach){
+   veg.splice(i,1);mole.r=Math.min(42,mole.r+p.r*0.14);
+   var have=(got[p.k]||0)+(carry[p.k]||0),inList=need[p.k]&&have<need[p.k];
+   if(L.home)carry[p.k]=(carry[p.k]||0)+1;else got[p.k]=(got[p.k]||0)+1;
+   combo++;comboT=1.6;gulp=0.18;
+   var pts=(boss?500:inList?20:10)*combo;score+=pts;
+   say('+'+pts+(combo>1?'  x'+combo:''),p.x,p.y-10,inList?'#fff3a6':'#fff');
+   puff(p.x,p.y,boss?30:7,boss?'#e07a1f':'#6e4520');if(boss)shake=0.5;hud();
+  }
+ }
+ hid=false;
+ var cn=0;Object.keys(carry).forEach(function(q){cn+=carry[q]});
+ if(home){
+  hid=hyp(mole,home)<28;
+  if(cn>=2&&!hid)hint('home',w.home[0]+tr(' Lleva el botín a ')+tr(w.home[1])+tr(' para que cuente'));
+  if(hid&&cn){
+   Object.keys(carry).forEach(function(q){got[q]=(got[q]||0)+carry[q]});
+   carry={};score+=cn*15;say(tr('¡A salvo!')+' +'+cn*15,home.x,home.y+(home.y<H/2?40:-34),'#c9e8b4');puff(home.x,home.y,10,'#c9e8b4');hud();
+  }
+ }
+ awns.forEach(function(a){
+  var d=hyp(a,mole);
+  if(d<40){a.t+=dt;if(a.t<3)hid=true;else hint('awn2','⛱️ Ya te han visto bajo el toldo: sal y vuelve luego')}
+  else{a.t=Math.max(0,a.t-dt*1.5);if(d<95)hint('awn',st(w,'awn'))}
+ });
+ var safe=inv>0||invis>0||hid;
+ if(L.guard){
+  var gname=cap(tr(w.gn));
+  fm.t-=dt;
+  if(fm.t<=0){
+   if(fm.s==='on'){
+    if(L.boss){fm.t=rnd(9,13)}
+    else{fm.s='off';fm.t=rnd(5,7);say(S.fake?'Se han dormido':gname+tr(' se va'),W/2,TOP+34,'#fff')}
+   }
+   else if(fm.s==='off'){fm.s='back';fm.t=1.5;say(S.fake?'¡Uno se despierta!':(lang==='en'?gname+' is back!':'¡Vuelve '+w.gn+'!'),W/2,TOP+34,'#fff3a6')}
+   else{fm.s='on';fm.t=rnd(9,13);if(S.fake)fm.real=Math.random()<0.5?0:1}
+  }
+  fm.x+=((fm.s==='off'&&!S.fake?W+70:W/2)-fm.x)*Math.min(1,dt*4);
+  for(i=0;i<2;i++){
+   var g=(alert>0&&fm.s==='on'&&i===fm.real)?mole:path(i,L),sd=hyp(g,spots[i]),mv=Math.min(sd,170*dt);
+   if(sd>0.01){spots[i].x+=(g.x-spots[i].x)/sd*mv;spots[i].y+=(g.y-spots[i].y)/sd*mv}
+  }
+  if(fm.s==='on'&&hyp(mole,spots[fm.real])<SR+55)hint('guard','🔦 No te quedes dentro del círculo de luz');
+ }
+ var spotted=!!L.guard&&fm.s==='on'&&hyp(mole,spots[fm.real])<SR+mole.r*0.3;
+ cams.forEach(function(cm){
+  cm.a=cm.a0+0.75*Math.sin(clock*0.8+cm.ph);
+  var da=Math.atan2(mole.y-cm.y,mole.x-cm.x)-cm.a;da=Math.atan2(Math.sin(da),Math.cos(da));
+  var cd=hyp(cm,mole);cm.hit=cd<190&&Math.abs(da)<0.3;if(cm.hit)spotted=true;
+  if(cd<230&&Math.abs(da)<0.6)hint('cams',st(w,'cams'));
+ });
+ discs.forEach(function(d){
+  var sp=0.8+0.15*d.i,dd=hyp(d,mole);
+  if(d.hm){if(invis<=0&&!hid&&dd>1){d.x+=(mole.x-d.x)/dd*62*dt;d.y+=(mole.y-d.y)/dd*62*dt}}
+  else{d.x=W/2+(W/2-40)*Math.sin(clock*sp+d.i*2.4);d.y=(TOP+H)/2+((H-TOP)/2-50)*Math.sin(clock*sp*0.71+d.i*1.3+0.5)}
+  dd=hyp(d,mole);if(dd<44+mole.r*0.3)spotted=true;if(dd<110)hint(d.hm?'follow':'disco',st(w,d.hm?'follow':'disco'));
+ });
+ inCone=spotted;
+ if(inCone&&!safe){expo+=dt;if(expo>0.7){bust('¡Te ha visto!');if(!run)return}}
+ else expo=Math.max(0,expo-dt*1.5);
+
+ var hitBy='';
+ hz.forEach(function(z){
+  var t=(clock+z.ph)%7;z.s=t<3?0:t<4?1:2;var d=hyp(z,mole);
+  if(z.s===2&&d<46)hitBy=sk(w,'burn').sh;
+  if(z.s===1&&d<80)hint('burn',sk(w,'burn').e+tr(' Aro naranja: sal de ahí ya'));
+ });
+ las.forEach(function(l){
+  var t=(clock+l.ph)%6;l.s=t<2.8?0:t<3.6?1:2;
+  var inX=mole.x>l.x1-4&&mole.x<l.x2+4,dy=Math.abs(mole.y-l.y);
+  if(l.s===2&&inX&&dy<mole.r*0.6)hitBy=sk(w,'lasers').sh;
+  if(inX&&dy<70)hint('lasers',st(w,'lasers'));
+ });
+ tracks.forEach(function(tk){
+  var t=(clock+tk.ph)%7;tk.s=t<4.6?0:t<6.1?1:2;
+  var on=Math.abs(mole.y-tk.y)<mole.r+12;
+  if(tk.s===2){tk.hx=-20+(W+320)*((t-6.1)/0.9);if(on&&mole.x<tk.hx+10&&mole.x>tk.hx-290)hitBy=sk(w,'trains').sh}
+  if(tk.s===1&&Math.abs(mole.y-tk.y)<70)hint('trains',sk(w,'trains').e+tr(' ¡Que viene! Sal de ahí'));
+ });
+ if(S.coco){
+  cocoT-=dt;
+  if(cocoT<=0){cocoT=rnd(1.2,2);var near=Math.random()<0.6;cocos.push({x:near?cl(mole.x+rnd(-55,55),20,W-20):rnd(20,W-20),y:near?cl(mole.y+rnd(-55,55),TOP+20,H-20):rnd(TOP+20,H-20),t:1.3})}
+  for(i=cocos.length-1;i>=0;i--){
+   var co=cocos[i];co.t-=dt;
+   if(co.t<1&&hyp(co,mole)<70)hint('coco',sk(w,'coco').e+tr(' Esa sombra es algo que cae: apártate'));
+   if(co.t<=0){puff(co.x,co.y,8,'#5a3d1e');if(hyp(co,mole)<32)hitBy=sk(w,'coco').sh;cocos.splice(i,1)}
+  }
+ }
+ ghosts.forEach(function(gh){
+  var gx=gh.x-mole.x,gy=gh.y-mole.y,gd=Math.hypot(gx,gy);
+  gh.mv=(gh.bee?spd>25:(face.x*gx+face.y*gy)<=0)&&invis<=0;
+  var gsp=gh.bee?78:50;
+  if(gh.mv&&gd>1){gh.x-=gx/gd*gsp*dt;gh.y-=gy/gd*gsp*dt}
+  if(gd<130)hint(gh.bee?'bees':'ghosts',gh.bee?'🐝 Si te quedas quieto, la abeja te ignora':'👻 Solo se mueve si le das la espalda: mírale para pararlo');
+  if(gd<mole.r+10&&!hid&&invis<=0){hitBy=gh.bee?'¡Picotazo!':'¡Bu!';gh.x=gh.x<W/2?W-30:30;gh.y=TOP+40}
+ });
+ if(hitBy&&inv<=0){bust(hitBy);if(!run)return}
+ mov.forEach(function(m){
+  m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.cd>0)m.cd-=dt;
+  if(m.b){
+   if(m.x<20||m.x>W-20){m.vx=-m.vx;m.x=cl(m.x,20,W-20)}
+   if(m.y<TOP+20||m.y>H-20){m.vy=-m.vy;m.y=cl(m.y,TOP+20,H-20)}
+  }else{if(m.x<-30)m.x=W+30;if(m.x>W+30)m.x=-30}
+  var md=hyp(m,mole);
+  if(md<85)hint('mov'+m.e,st(w,m.st?'crowd':m.b?'cars':'carts'));
+  if(m.cd<=0&&md<mole.r+16&&!hid){
+   m.cd=1.2;shake=0.15;combo=0;
+   if(m.st){stun=1.1;say('¡Pisotón!',mole.x,mole.y-mole.r-12,'#fff')}
+   else{
+    mole.x=cl(mole.x+m.vx*0.6,mole.r,W-mole.r);mole.y=cl(mole.y+m.vy*0.6,TOP+mole.r,H-mole.r);
+    tx=mole.x;ty=mole.y;mole.vx=0;mole.vy=0;say('¡Pum!',mole.x,mole.y-mole.r-12,'#fff');
+   }
+  }
+ });
+ for(i=0;i<sqs.length;i++){
+  var h=sqs[i];if(!w.sq[2])wander(h,26,dt);if(h.cd>0)h.cd-=dt;
+  var hd=hyp(h,mole);
+  if(hd<90)hint('sq',w.sq[0]+tr(' No toques ')+tr(w.sq[1])+': '+tr(L.guard?'la luz irá a por ti':'pierdes 3 segundos'));
+  if(h.cd<=0&&hd<mole.r+12&&invis<=0){
+   h.cd=3.5;puff(h.x,h.y,8,'#fff');
+   if(L.guard){
+    say('¡Alarma!',h.x,h.y-22,'#fff3a6');
+    if(!S.fake){fm.s='on';fm.t=Math.max(fm.t,5);alert=3}else if(fm.s==='on')alert=3;
+   }else{time-=3;say('-3 s',h.x,h.y-22,'#ffd7d4')}
+  }
+ }
+ if(chaser){
+  if(chaser.stun>0)chaser.stun-=dt;
+  var dm=hyp(mole,chaser),chase=dm<(S.ice?9999:150)&&!safe&&chaser.stun<=0;
+  if(chase){chaser.x+=(mole.x-chaser.x)/dm*chaser.sp*dt;chaser.y+=(mole.y-chaser.y)/dm*chaser.sp*dt;hint('chaser',w.chaser[0]+(lang==='en'?' '+cap(tr(w.chaser[1]))+' is chasing you! Get away':' ¡Te persigue '+w.chaser[1]+'! Aléjate'))}
+  else wander(chaser,42,dt);
+  chaser.chase=chase;
+  if(chase&&dm<mole.r+10){chaser.stun=2.5;chaser.wx=chaser.x<W/2?W-30:30;chaser.wy=TOP+40;bust('¡Te atrapó!');if(!run)return}
+ }
+ for(i=0;i<rv.length;i++){
+  var r=rv[i];
+  if(r.dead>0){r.dead-=dt;if(r.dead<=0){r.x=Math.random()<0.5?-20:W+20;r.y=rnd(TOP+40,H-40);r.tg=null}continue}
+  var rm=hyp(r,mole),canEat=RR<mole.r*0.95;
+  if(rm<90)hint(canEat?'rv2':'rv',w.rival+tr(canEat?' ¡Ya eres grande: cómetelo!':' Te quita la comida. Crece y podrás comértelo'));
+  if(canEat&&rm<mole.r-4){r.dead=9;score+=50;mole.r=Math.min(42,mole.r+1.5);gulp=0.18;say('+50 '+w.rival,r.x,r.y-10,'#fff3a6');puff(r.x,r.y,10,'#fff');hud();continue}
+  if(!r.tg||veg.indexOf(r.tg)<0){
+   r.tg=null;r.m=0;var bd=1e9;
+   for(j=0;j<veg.length;j++){if(veg[j].k==='z'||veg[j].k==='r')continue;var d2=hyp(veg[j],r);if(d2<bd){bd=d2;r.tg=veg[j]}}
+  }
+  if(r.tg){
+   var rd=hyp(r.tg,r);
+   if(rd>6){r.x+=(r.tg.x-r.x)/rd*52*dt;r.y+=(r.tg.y-r.y)/rd*52*dt}
+   else{r.m+=dt;if(r.m>1){veg.splice(veg.indexOf(r.tg),1);puff(r.x,r.y,6,'#6e4520');say('ñam',r.x,r.y-16,'#fff');r.tg=null;ensure()}}
+  }
+ }
+ puT-=dt;
+ if(L.pu&&puT<=0){puT=rnd(8,12);var pk=Math.random()<0.5?'ghost':'time';pu.push({k:pk,x:rnd(30,W-30),y:rnd(TOP+40,H-60),t:6});hint('pu'+pk,pk==='ghost'?'🍄 Seta: te hace invisible unos segundos':'⏰ Reloj: 8 segundos extra')}
+ goldT-=dt;
+ if(L.star&&goldT<=0){
+  goldT=rnd(11,15);
+  var gp=(L.guard&&fm.s==='on')?{x:spots[fm.real].x,y:spots[fm.real].y}:{x:rnd(40,W-40),y:rnd(TOP+50,H-70)};
+  pu.push({k:'gold',x:gp.x,y:gp.y,t:4.5});hint('star','🌟 ¡Estrella! 150 puntos y un corazón, pero dura muy poco');
+ }
+ for(i=pu.length-1;i>=0;i--){
+  var u=pu[i];u.t-=dt;
+  if(hyp(u,mole)<mole.r+10){
+   if(u.k==='ghost'){invis=4;say('¡Invisible!',u.x,u.y-12,'#d9c8ff')}
+   else if(u.k==='time'){time+=8;say('+8 s',u.x,u.y-12,'#c9f0ff')}
+   else{score+=150;if(lives<3)lives++;say('+150 🌟',u.x,u.y-12,'#fff3a6');hud()}
+   puff(u.x,u.y,12,u.k==='gold'?'#ffd94a':'#fff');pu.splice(i,1);
+  }else if(u.t<=0)pu.splice(i,1);
+ }
+ for(i=fl.length-1;i>=0;i--){fl[i].life-=dt;fl[i].y-=34*dt;if(fl[i].life<=0)fl.splice(i,1)}
+ for(i=pt.length-1;i>=0;i--){var q=pt[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.life<=0)pt.splice(i,1)}
+ tmE.textContent=Math.ceil(Math.max(0,time))+' s';
+ if(done()){
+  var bonus=Math.ceil(time)*5+lives*50;score+=bonus;hud();
+  var hh='<p class="c">'+tr('Puntos')+': ⭐ '+score+'</p>';
+  if(lvl<NCAMP){doneSet[lvl]=1;saveDone()}
+  if(L.rnd)show(label(lvl)+tr(' superado'),hh,'Otra mezcla','random');
+  else if(lvl<NCAMP-1)show(label(lvl)+tr(' superado'),hh+'<p class="c"><b>'+tr('Siguiente: ')+label(lvl+1)+'</b></p>'+info(lvl+1),'Siguiente nivel','nextlvl');
+  else show('Juego completado',hh,'Jugar otra vez','restart');
+ }else if(time<=0){
+  show('Se acabó el tiempo','<p class="c">'+tr('No has completado la lista.')+'</p>'+info(lvl),'Reintentar','retry');
+ }
+}
+function ring(px,py,r,col){x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.arc(px,py,r,0,7);x.stroke();x.setLineDash([])}
+function disc(px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+function draw(){
+ var L=LV[lvl],w=WD[L.th],S=L.S,i;
+ x.save();
+ if(shake>0)x.translate(rnd(-5,5),rnd(-5,5));
+ x.fillStyle=w.bg;x.fillRect(-10,-10,W+20,H+20);
+ x.fillStyle=w.st;
+ for(var y=TOP+20;y<H;y+=56)x.fillRect(0,y,W,22);
+ x.textAlign='center';x.textBaseline='middle';
+ if(mole){
+  belts.forEach(function(b){
+   x.fillStyle='rgba(40,40,45,.55)';x.fillRect(0,b.y-28,W,56);
+   x.font='22px serif';x.globalAlpha=0.7;
+   var off=(clock*65*b.dir)%60;
+   for(var bx=-60+off;bx<W+60;bx+=60)x.fillText(b.dir>0?'➡️':'⬅️',bx,b.y);
+   x.globalAlpha=1;
+  });
+  tracks.forEach(function(tk){
+   x.fillStyle='rgba(60,45,35,.5)';x.fillRect(0,tk.y-20,W,40);
+   x.fillStyle='#3a3a3a';x.fillRect(0,tk.y-13,W,3);x.fillRect(0,tk.y+10,W,3);
+   if(tk.s===1&&Math.floor(clock*6)%2===0){x.fillStyle='rgba(255,60,40,.35)';x.fillRect(0,tk.y-20,W,40);x.font='24px serif';x.fillText('⚠️',18,tk.y);x.fillText('⚠️',W-18,tk.y)}
+  });
+  hz.forEach(function(z){
+   disc(z.x,z.y,46,'#3a3a3a');
+   x.strokeStyle=z.s===2?'#ff3b1f':z.s===1?'#ff9a2e':'#777';x.lineWidth=z.s?7:3;x.beginPath();x.arc(z.x,z.y,34,0,7);x.stroke();
+   if(z.s===2){disc(z.x,z.y,46,'rgba(255,80,30,.55)');x.font='40px serif';x.fillText(sk(w,'burn').e,z.x,z.y)}
+  });
+  slows.forEach(function(s){
+   if(s.on){disc(s.x,s.y,s.r,'rgba('+w.slow[2]+',.45)');x.font='22px serif';x.fillText(w.slow[0],s.x+(s.perm?0:22*Math.cos(clock*5)),s.y+(s.perm?0:22*Math.sin(clock*5)))}
+   else{x.setLineDash([3,6]);x.strokeStyle='rgba('+w.slow[2]+',.8)';x.lineWidth=2;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.stroke();x.setLineDash([]);x.font='18px serif';x.globalAlpha=0.6;x.fillText(w.slow[0],s.x,s.y);x.globalAlpha=1}
+  });
+  trail.forEach(function(t){x.globalAlpha=Math.min(1,t.t/2)*0.5;disc(t.x,t.y,4,'#5a7890')});
+  x.globalAlpha=1;
+  if(S.pull){
+   var my=TOP+(H-TOP)*0.5;
+   if(magOn){x.strokeStyle='rgba(160,120,255,.7)';x.lineWidth=3;for(var mr=0;mr<3;mr++){x.beginPath();x.arc(W/2,my,30+((clock*60+mr*45)%135),0,7);x.stroke()}}
+   disc(W/2,my,24,magOn?'rgba(160,120,255,.6)':'rgba(60,60,70,.5)');x.font='30px serif';x.fillText('🧲',W/2,my);
+  }
+  tun.forEach(function(t){disc(t.x,t.y,22,'#6e4520');disc(t.x,t.y,17,'#120b05');x.font='20px serif';x.fillText(w.portal[0],t.x,t.y+1)});
+  if(home){disc(home.x,home.y,30,'rgba(90,60,30,.75)');x.font='34px serif';x.fillText(w.home[0],home.x,home.y)}
+  torches.forEach(function(t){x.font='26px serif';x.fillText('🔥',t.x,t.y)});
+  veg.forEach(function(p){
+   var boss=p.k==='z',big=boss?nz()>1:p.k!=='r'&&p.r>=mole.r*0.95;
+   x.globalAlpha=big&&!boss?0.6:1;
+   x.font=(p.r*2)+'px serif';x.fillText(em(p.k),p.x,p.y+p.r*0.1);
+   x.globalAlpha=1;
+   if(big)ring(p.x,p.y,p.r+3,w.ring);
+   if(boss){x.font='24px serif';x.fillText('👑',p.x,p.y-p.r-6)}
+  });
+  pu.forEach(function(u){
+   var bb=1+0.12*Math.sin(clock*8);
+   x.globalAlpha=u.t<1.5?0.5+0.5*Math.sin(clock*25):1;
+   disc(u.x,u.y,17*bb,u.k==='gold'?'rgba(255,217,74,.6)':'rgba(255,255,255,.4)');
+   x.font='26px serif';x.fillText(u.k==='ghost'?'🍄':u.k==='time'?'⏰':'🌟',u.x,u.y+2);x.globalAlpha=1;
+  });
+  var hot=inCone&&inv<=0&&invis<=0&&!hid;
+  if(L.guard&&fm.s!=='off'){
+   if(fm.s==='on'){
+    var SP=spots[fm.real],ox=S.fake?W*(fm.real?0.72:0.28):fm.x;
+    x.fillStyle='rgba(255,240,150,.16)';x.beginPath();x.moveTo(ox,TOP-6);x.lineTo(SP.x-SR,SP.y);x.lineTo(SP.x+SR,SP.y);x.closePath();x.fill();
+    disc(SP.x,SP.y,SR,hot?'rgba(255,90,60,.5)':'rgba(255,240,150,.5)');
+   }else{
+    x.setLineDash([8,6]);x.strokeStyle='#fff3a6';x.lineWidth=3;
+    for(var si=0;si<(S.fake?2:1);si++){x.beginPath();x.arc(spots[si].x,spots[si].y,SR,0,7);x.stroke()}
+    x.setLineDash([]);
+   }
+  }
+  cams.forEach(function(cm){
+   x.fillStyle=cm.hit&&hot?'rgba(255,90,60,.45)':'rgba(255,240,150,.42)';x.beginPath();x.moveTo(cm.x,cm.y);x.arc(cm.x,cm.y,190,cm.a-0.3,cm.a+0.3);x.closePath();x.fill();
+   x.font='26px serif';x.fillText('📹',cm.x+(cm.x<W/2?8:-8),cm.y+(cm.y<H/2?8:-8));
+  });
+  discs.forEach(function(d){disc(d.x,d.y,44,'rgba('+d.col+',.55)')});
+  rv.forEach(function(r){
+   if(r.dead>0)return;
+   x.font='30px serif';x.fillText(w.rival,r.x,r.y);
+   if(RR>=mole.r*0.95)ring(r.x,r.y,RR,w.ring);
+  });
+  sqs.forEach(function(h){x.font='28px serif';x.globalAlpha=h.cd>0?0.5:1;x.fillText(w.sq[0],h.x,h.y);x.globalAlpha=1});
+  las.forEach(function(l){
+   x.beginPath();x.moveTo(l.x1,l.y);x.lineTo(l.x2,l.y);
+   if(l.s===2){x.strokeStyle='#ff2a2a';x.lineWidth=5;x.stroke()}
+   else{x.setLineDash(l.s===1?[10,6]:[2,10]);x.strokeStyle=l.s===1?'#ffb04a':'rgba(255,150,150,.7)';x.lineWidth=l.s===1?4:2;x.stroke();x.setLineDash([])}
+   x.fillStyle='#1e1726';x.fillRect(Math.max(0,l.x1-4),l.y-8,8,16);x.fillRect(Math.min(W-8,l.x2-4),l.y-8,8,16);
+  });
+  mov.forEach(function(m){x.font='34px serif';x.fillText(m.e,m.x,m.y)});
+  if(S.waves){x.fillStyle='rgba(50,150,220,.5)';x.fillRect(-10,waterY,W+20,H-waterY+10);x.fillStyle='rgba(255,255,255,.85)';x.fillRect(-10,waterY-3,W+20,5)}
+  cocos.forEach(function(co){var g=1-co.t/1.3;x.fillStyle='rgba(0,0,0,'+(0.15+0.3*g).toFixed(2)+')';x.beginPath();x.ellipse(co.x,co.y,10+22*g,6+12*g,0,0,7);x.fill()});
+  var blink=inv>0&&Math.floor(inv*10)%2===0;
+  if(!blink){
+   var gr=mole.r*(1+(gulp>0?gulp*1.2:0));
+   x.globalAlpha=invis>0||hid?0.4:1;
+   disc(mole.x,mole.y,gr+4,'#5b3a1c');disc(mole.x,mole.y,gr,'#1c120a');
+   var s=mole.r/18;
+   disc(mole.x,mole.y+2*s,9*s,'#6b6258');
+   x.fillStyle='#fff';x.beginPath();x.arc(mole.x-4*s,mole.y-1*s,2.2*s,0,7);x.arc(mole.x+4*s,mole.y-1*s,2.2*s,0,7);x.fill();
+   x.fillStyle='#111';x.beginPath();x.arc(mole.x-4*s,mole.y-1*s,1*s,0,7);x.arc(mole.x+4*s,mole.y-1*s,1*s,0,7);x.fill();
+   disc(mole.x,mole.y+4*s,2.4*s,'#f29bb0');
+   x.globalAlpha=1;
+  }
+  if(stun>0){x.font='22px serif';x.fillText('💫',mole.x,mole.y-mole.r-10)}
+  if(expo>0){x.strokeStyle='#e0322b';x.lineWidth=5;x.beginPath();x.arc(mole.x,mole.y,mole.r+9,-Math.PI/2,-Math.PI/2+Math.min(1,expo/0.7)*6.283);x.stroke()}
+  var cn=0;Object.keys(carry).forEach(function(q){cn+=carry[q]});
+  x.font='700 16px system-ui,sans-serif';
+  if(cn){x.fillStyle='#fff';x.fillText('🎒 '+cn,mole.x,mole.y-mole.r-14)}
+  if(combo>1){x.fillStyle='#fff3a6';x.fillText('🔥 x'+combo,mole.x,mole.y+mole.r+16)}
+  ghosts.forEach(function(gh){x.font=gh.bee?'26px serif':'34px serif';x.globalAlpha=gh.mv?1:0.45;x.fillText(gh.bee?'🐝':'👻',gh.x,gh.y);x.globalAlpha=1});
+  if(chaser){
+   x.font='30px serif';x.globalAlpha=chaser.stun>0?0.5:1;x.fillText(w.chaser[0],chaser.x,chaser.y);x.globalAlpha=1;
+   if(chaser.chase){x.font='18px serif';x.fillText('❗',chaser.x+16,chaser.y-18)}
+  }
+  tracks.forEach(function(tk){
+   if(tk.s!==2)return;
+   x.fillStyle='#8a2318';x.fillRect(tk.hx-280,tk.y-19,280,38);
+   x.fillStyle='#ffe9a8';for(var wx=tk.hx-262;wx<tk.hx-30;wx+=42)x.fillRect(wx,tk.y-10,24,14);
+   x.font='36px serif';x.fillText(sk(w,'trains').e,tk.hx-8,tk.y-2);
+  });
+  cocos.forEach(function(co){x.font='24px serif';x.fillText(sk(w,'coco').e,co.x,co.y-co.t*220)});
+  awns.forEach(function(a){
+   x.globalAlpha=0.8;x.font='70px serif';x.fillText('⛱️',a.x,a.y);x.globalAlpha=1;
+   if(a.t>0){x.strokeStyle=a.t<3?'#fff':'#e0322b';x.lineWidth=4;x.beginPath();x.arc(a.x,a.y,44,-Math.PI/2,-Math.PI/2+Math.min(1,a.t/3)*6.283);x.stroke()}
+  });
+  pt.forEach(function(q){x.globalAlpha=Math.max(0,q.life*2);disc(q.x,q.y,3,q.col)});
+  x.globalAlpha=1;
+  if(noise>0){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(mole.x-22,mole.y+mole.r+24,44,7);x.fillStyle='#e0322b';x.fillRect(mole.x-22,mole.y+mole.r+24,44*Math.min(1,noise),7)}
+  if(S.dark||blackOn){
+   dk.setTransform(DPR,0,0,DPR,0,0);dk.globalCompositeOperation='source-over';dk.clearRect(0,0,W,H);
+   dk.fillStyle='rgba(8,8,18,.93)';dk.fillRect(0,TOP,W,H-TOP);
+   dk.globalCompositeOperation='destination-out';dk.fillStyle='#000';
+   var holes=[{x:mole.x,y:mole.y,r:92}].concat(torches.map(function(t){return {x:t.x,y:t.y,r:72+4*Math.sin(clock*9+t.x)}}));
+   if(L.guard&&fm.s==='on')holes.push({x:spots[fm.real].x,y:spots[fm.real].y,r:SR});
+   holes.forEach(function(o){dk.beginPath();dk.arc(o.x,o.y,o.r,0,7);dk.fill()});
+   x.drawImage(dkC,0,0,W,H);
+  }
+  if(Math.abs(tiltD)>22){x.globalAlpha=0.5;x.font='44px serif';x.fillText(tiltD>0?'➡️':'⬅️',W/2,TOP+52);x.globalAlpha=1}
+  if(windS&&(windS===2||Math.floor(clock*6)%2===0)){x.globalAlpha=windS===2?0.75:0.5;x.font='44px serif';x.fillText('💨'+['➡️','⬇️','⬅️','⬆️'][windI],W/2,TOP+52);x.globalAlpha=1}
+  if(flipOn){x.font='700 15px system-ui,sans-serif';x.fillStyle='#fff';x.lineWidth=4;x.strokeStyle='rgba(20,30,15,.75)';var ft='🙃 '+tr('CONTROLES AL REVÉS');x.strokeText(ft,W/2,TOP+18);x.fillText(ft,W/2,TOP+18)}
+  if(zgWas){x.font='700 15px system-ui,sans-serif';x.fillStyle='#d9c8ff';x.fillText(tr('SIN GRAVEDAD'),W/2,TOP+18)}
+  fl.forEach(function(f){x.globalAlpha=Math.max(0,Math.min(1,f.life*2));x.font='700 18px system-ui,sans-serif';x.lineWidth=4;x.strokeStyle='rgba(20,30,15,.75)';x.strokeText(f.t,f.x,f.y);x.fillStyle=f.col;x.fillText(f.t,f.x,f.y)});
+  x.globalAlpha=1;
+ }
+ x.fillStyle=w.wall;x.fillRect(-10,-10,W+20,TOP+10);
+ x.fillStyle=w.post;
+ for(i=8;i<W;i+=26)x.fillRect(i,10,12,TOP-16);
+ x.fillStyle=w.base;x.fillRect(-10,TOP-8,W+20,8);
+ if(L.guard||L.th==='garden'){
+  var figs=S.fake?[W*0.28,W*0.72]:[fm.x];
+  figs.forEach(function(gx,idx){
+   x.font='44px serif';x.fillText(w.guard,gx,TOP/2-2);
+   var bub=!L.guard?'💤':fm.s==='off'?(S.fake?'💤':''):fm.s==='back'?(S.fake?'❓':'🔦'):(!S.fake||idx===fm.real)?(expo>0?'❗':'🔦'):'';
+   if(bub){x.font='26px serif';x.fillText(bub,gx+42,TOP/2-10)}
+  });
+ }
+ if(flash>0){x.fillStyle='rgba(224,50,43,'+(flash*0.6).toFixed(2)+')';x.fillRect(-10,-10,W+20,H+20)}
+ x.restore();
+}
+mainMenu();last=performance.now();requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
